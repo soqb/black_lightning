@@ -52,7 +52,6 @@ env:
   secret:
     - RAILS_MASTER_KEY
     - MYSQL_ROOT_PASSWORD
-    - SKYLIGHT_AUTHENTICATION
     - HONEYBADGER_API_KEY
 
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
@@ -98,9 +97,8 @@ accessories:
     # The host has 1.7GB of RAM shared with Puma (Solid Queue in-process) and kamal-proxy, and
     # MySQL's defaults OOM-killed dockerd.
     #
-    # performance_schema is off: nothing reads it (query timings come from Skylight). It costs the
-    # sys views and lock forensics; the slow query log covers the rest. Drop the flag and reboot to
-    # restore it.
+    # performance_schema is off: nothing reads it. It costs the sys views and lock forensics;
+    # the slow query log covers the rest. Drop the flag and reboot to restore it.
     #
     # The buffer pool stays at the 128M default: MySQL rounds it up to a multiple of
     # innodb_buffer_pool_chunk_size (128M), so 129M to 256M silently becomes 256M and costs more
