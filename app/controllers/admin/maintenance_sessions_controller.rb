@@ -8,7 +8,7 @@ class Admin::MaintenanceSessionsController < AdminController
     @q = @maintenance_session.users.ransack(params[:q], auth_object: current_ability)
 
     # A user attends (earns a credit) once per attendance, so dedupe for display and show the count.
-    @users = @q.result.accessible_by(current_ability).order_by_last_name_first.distinct
+    @users = @q.result.accessible_by(current_ability).order(:name).distinct
     @credit_counts = @maintenance_session.maintenance_credits.group(:user_id).count
 
     super

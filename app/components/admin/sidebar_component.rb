@@ -83,6 +83,6 @@ class Admin::SidebarComponent < ViewComponent::Base
   end
 
   def user_display_name
-    @current_user.first_name.presence || @current_user.email
+    @current_user.nice_name
   end
 end

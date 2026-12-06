@@ -33,6 +33,6 @@ class Admin::ImportPossibleMatchesComponent < ViewComponent::Base
   end
 
   def choice_label(user)
-    "#{@choice_label_prefix}#{user.name_or_email} (#{years_label(user)})"
+    "#{@choice_label_prefix}#{user.name} (#{years_label(user)})"
   end
 end

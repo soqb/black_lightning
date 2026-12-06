@@ -234,7 +234,7 @@ module Reimbursements
       @current_cost_centre.contact_email
     end
 
-    # The replies are raw HTML, so nothing escapes, and first_name is self-service editable.
+    # The replies are raw HTML, so nothing escapes, and short_name is self-service editable.
     # unknown_sender_html and rate_limited_html keep a bare "Hi," on purpose: no matched person.
     def greeting(person)
       ERB::Util.html_escape(GreetingName.for(person))

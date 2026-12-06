@@ -189,13 +189,13 @@ class Admin::OpportunitiesControllerTest < ActionController::TestCase
   # The contact line must pass the viewer to User#name, or a nameless creator shows "No Name Set"
   # instead of the email.
   test "show's contact line resolves the poster's name for the viewer" do
-    creator = FactoryBot.create(:user, first_name: "", last_name: "")
+    creator = FactoryBot.create(:user, name: "Tyler")
     @opportunity.update!(creator: creator, email_visibility: :members_only, contact_email: nil)
 
     get :show, params: { id: @opportunity }
 
     assert_response :success
-    assert_match "You can contact #{creator.email}", response.body
+    assert_match "You can contact Tyler", response.body
     assert_no_match(/You can contact No Name Set/, response.body)
   end
 

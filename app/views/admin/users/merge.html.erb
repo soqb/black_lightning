@@ -1,21 +1,21 @@
 <%= render CardComponent.new(flush: true, html_class: "mb-3") do %>
   <%= form_with url: merge_admin_user_path(@user), method: :get do %>
     <div class="p-4">
-      <p>Select the user to merge <strong>from</strong>. All their associations (team memberships, staffing jobs, debts, etc.) will be transferred to <%= @user.name_or_email %>, and the selected user will be deleted.</p>
+      <p>Select the user to merge <strong>from</strong>. All their associations (team memberships, staffing jobs, debts, etc.) will be transferred to <%= @user.name %>, and the selected user will be deleted.</p>
 
       <div class="form-group">
         <label for="source_user_id">User to merge from (will be deleted)</label>
         <select name="source_user_id" id="source_user_id" class="simple-select2"
                 data-remote-source="/admin/users/autocomplete_list?exclude_id=<%= @user.id %>"
                 data-show-non-members="1"
-                data-query-field="q[full_name_cont]"
+                data-query-field="q[name_cont]"
                 data-placeholder="Select a user to merge"
                 data-minimum-input-length="2"
                 data-allow-clear="true"
                 required>
           <option></option>
           <% if @source_user %>
-            <option value="<%= @source_user.id %>" selected><%= @source_user.name_or_email %></option>
+            <option value="<%= @source_user.id %>" selected><%= @source_user.name %></option>
           <% end %>
         </select>
       </div>

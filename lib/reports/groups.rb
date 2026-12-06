@@ -34,7 +34,7 @@ class Reports::Groups
   # resident one group at a time.
   def add_users(sheet, users, datetime)
     sheet.add_row([ "Firstname", "Surname", "Email", "Last Login" ])
-    users.order(:last_name, :first_name).pluck(:first_name, :last_name, :email, :last_sign_in_at).each do |row|
+    users.order(:name).pluck(:name, :email, :last_sign_in_at).each do |row|
       sheet.add_row(row, style: [ nil, nil, nil, datetime ])
     end
   end

@@ -2,7 +2,7 @@
   <% @items.each do |item| %>
     <% row = item[:row] %>
     <tr>
-      <td><%= row[:original_name] %></td>
+      <td><%= row[:name] %></td>
       <td>
         <% if row[:email].present? %>
           <span class="font-mono"><%= row[:email] %></span>

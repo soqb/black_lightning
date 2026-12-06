@@ -1,6 +1,6 @@
 <% url = edit_admin_opportunity_url(@opportunity) %>
 
-<p>Dear <%= @user.first_name %>,</p>
+<p>Dear <%= @user.nice_name %>,</p>
 
 <p>
   Your opportunity "<%= @opportunity.display_title %>" is expiring in 3 days

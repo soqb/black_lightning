@@ -177,7 +177,7 @@ class GetInvolvedOpportunitiesTest < ActionController::TestCase
   end
 
   test "opportunities does not error on a filter through the creator" do
-    get :opportunities, params: { q: { creator_first_name_eq: "a" } }
+    get :opportunities, params: { q: { creator_name_eq: "a" } }
 
     assert_response :success
   end

@@ -36,7 +36,7 @@ class UserImport
   end
 
   def normalize_row(row)
-    name_data = parse_name(find_column(row, "name"))
+    name = find_column(row, "name")
     id_data = collect_ids_from_row(row)
 
     raw_email = find_column(row, "email")
@@ -45,7 +45,8 @@ class UserImport
       email = "#{id_data[:student_id]}@ed.ac.uk"
     end
 
-    result = name_data.merge(id_data).merge(
+    result = id_data.merge(
+      name: name,
       email: email
     )
 
@@ -62,11 +63,11 @@ class UserImport
     build_categorized_result(multi_match_bucket: :fuzzy_match)
   end
 
-  def determine_bucket(row)
+  def determine_bucket(cache, row)
     user, match_type = exact_match(row)
     return [ match_type ? :exact_match_id : :exact_match_email, user, match_type ] if user
 
-    matches = fuzzy_matches(row, @active_user_ids)
+    matches = fuzzy_matches(cache, row, @active_user_ids)
     matches.any? ? [ :fuzzy_match, matches, nil ] : [ :create_new, nil, nil ]
   end
 end

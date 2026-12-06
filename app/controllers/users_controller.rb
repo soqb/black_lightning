@@ -13,7 +13,7 @@ class UsersController < ApplicationController
   def show
     authorize! :view_shows_and_bio, @user
 
-    @title = @user.name(current_user)
+    @title = @user.name
 
     @team_memberships = @user.team_memberships(true)
 

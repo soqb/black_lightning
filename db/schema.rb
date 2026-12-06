@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_212300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_172546) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -1218,8 +1218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_212300) do
     t.string "current_sign_in_ip"
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
-    t.string "first_name"
-    t.string "last_name"
+    t.string "short_name"
+    t.string "name", null: false
     t.datetime "last_sign_in_at", precision: nil
     t.string "last_sign_in_ip"
     t.json "not_duplicate_user_ids"
@@ -1241,7 +1241,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_212300) do
     t.index ["associate_id"], name: "index_users_on_associate_id"
     t.index ["calendar_token"], name: "index_users_on_calendar_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["last_name"], name: "index_users_on_last_name"
+    t.index ["name"], name: "index_users_on_name"
     t.index ["pretix_customer_identifier"], name: "index_users_on_pretix_customer_identifier", unique: true
     t.index ["profile_completed_at"], name: "index_users_on_profile_completed_at"
     t.index ["reimbursements_cost_centre_id"], name: "index_users_on_reimbursements_cost_centre_id"

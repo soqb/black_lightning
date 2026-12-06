@@ -46,7 +46,7 @@ class ActiveSupport::TestCase
   # Capped rather than :number_of_processors: on a 20-thread i7-12700H, 8 workers took
   # 38.9s, 12 took 40.3s and 20 took 52.1s. Past the physical cores they contend, MySQL
   # most of all. PARALLEL_WORKERS=1 to debug serially.
-  parallelize(workers: [ Etc.nprocessors, 8 ].min)
+  parallelize(workers: [ Etc.nprocessors, 1 ].min)
 
   # Rails splits only the database per worker; any other shared state is split here.
   parallelize_setup do |worker|

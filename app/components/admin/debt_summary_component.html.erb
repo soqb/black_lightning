@@ -1,7 +1,7 @@
 <%= render(CardComponent.new(title: "Debt Summary", variant: card_variant)) do %>
   <div class="flex items-center gap-1 mb-3">
     <p class="text-sm text-gray-700 mb-0">
-      <span class="font-semibold"><%= @user.name(@current_user) %></span> is currently
+      <span class="font-semibold"><%= @user.name %></span> is currently
     </p>
     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= STATUS_BADGE_CLASSES[card_variant] %>"><%= status_label %></span>
   </div>

@@ -6,7 +6,7 @@ module Admin
       def edit
         @title = "My Payment Details"
         @form = ::Reimbursements::PaymentDetailsForm.new(
-          name: current_person&.name.presence || current_user.full_name,
+          name: current_person&.name.presence || current_user.name,
           sort_code: current_person&.sort_code,
           account_number: current_person&.account_number
         )

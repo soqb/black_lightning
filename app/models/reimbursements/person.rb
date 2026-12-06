@@ -64,7 +64,7 @@ module Reimbursements
         notes: PaymentDetails.append_note(
           notes,
           "Bank details updated: sort code #{BankDetails.mask(new_sort_code)}, " \
-          "account #{BankDetails.mask(new_account_number)} by #{actor.name_or_email} (##{actor.id})"
+          "account #{BankDetails.mask(new_account_number)} by #{actor.name} (##{actor.id})"
         ) }
     end
   end

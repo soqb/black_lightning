@@ -41,7 +41,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
     get :show, params: { id: @user }
 
     assert_select "form[data-turbo-confirm=?]",
-                  "Delete #{@user.name(users(:admin))}? Content that belongs to them may break."
+                  "Delete #{@user.name}? Content that belongs to them may break."
   end
 
   # The breadcrumb names the user, so the profile shows the id itself, to its owner as well.
@@ -97,7 +97,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
     assert_difference "ActionMailer::Base.deliveries.count" do
       perform_enqueued_jobs do
         assert_difference("User.count") do
-          post :create_activation, params: { user: { email: "newbie@example.com", first_name: "New", last_name: "Member", is_member: "1" } }
+          post :create_activation, params: { user: { email: "newbie@example.com", name: "New Member", is_member: "1" } }
         end
       end
     end
@@ -108,7 +108,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
 
   test "activation re-renders the form for an invalid user" do
     assert_no_difference("User.count") do
-      post :create_activation, params: { user: { email: "", first_name: "New", last_name: "Member" } }
+      post :create_activation, params: { user: { email: "", name: "New Member" } }
     end
 
     assert_response :unprocessable_entity
@@ -122,10 +122,9 @@ class Admin::UsersControllerTest < ActionController::TestCase
   test "should update user" do
     user = FactoryBot.create(:user)
 
-    put :update, params: { id: user, user: { first_name: "Aaron John", last_name: "Bedlam Willow Rashid" } }
+    put :update, params: { id: user, user: { name: "Aaron John Bedlam Willow Rashid" } }
 
-    assert "Aaron John", assigns(:user).first_name
-    assert "Bedlam Willow Rashid", assigns(:user).last_name
+    assert "Aaron John Bedlam Willow Rashid", assigns(:user).name
     assert_redirected_to admin_user_path(user)
   end
 
@@ -173,7 +172,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
     original_encrypted_password = put_password("password123")
 
     assert_equal original_encrypted_password, @user.encrypted_password
-    assert_equal "Updated Name", @user.first_name
+    assert_equal "Updated Name", @user.name
     # permitted_params must not mutate the live params: a re-rendered form needs them.
     assert_equal "password123", @controller.params[:user][:password]
   end
@@ -184,7 +183,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
     assert_not_equal original_encrypted_password, @user.encrypted_password
     assert @user.valid_password?("newpassword456")
     assert_not @user.valid_password?("password123")
-    assert_equal "Updated Name", @user.first_name
+    assert_equal "Updated Name", @user.name
   end
 
   test "should not update password when blank password submitted" do
@@ -192,7 +191,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
 
     assert_equal original_encrypted_password, @user.encrypted_password
     assert @user.valid_password?("password123")
-    assert_equal "Updated Name", @user.first_name
+    assert_equal "Updated Name", @user.name
   end
 
   test "get autocomplete list does not work when not signed in" do
@@ -277,8 +276,8 @@ class Admin::UsersControllerTest < ActionController::TestCase
   end
 
   test "should absorb user with field preferences" do
-    target_user = FactoryBot.create(:member, first_name: "John", last_name: "Target")
-    source_user = FactoryBot.create(:member, first_name: "Jane", last_name: "Source")
+    target_user = FactoryBot.create(:member, name: "John Target")
+    source_user = FactoryBot.create(:member, name: "Jane Source")
     source_id = source_user.id
     target_email = target_user.email
 
@@ -290,8 +289,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
 
     assert_redirected_to admin_user_path(target_user)
     target_user.reload
-    assert_equal "Jane", target_user.first_name
-    assert_equal "Source", target_user.last_name
+    assert_equal "Jane Source", target_user.name
     assert_equal target_email, target_user.email
     assert_not User.exists?(source_id), "Source user should be deleted"
   end
@@ -306,7 +304,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
 
     put :update, params: {
       id: @user,
-      user: { password: password, password_confirmation: password, first_name: "Updated Name" }
+      user: { password: password, password_confirmation: password, name: "Updated Name" }
     }
 
     assert_redirected_to admin_user_path(@user)
@@ -321,7 +319,7 @@ class Admin::UsersControllerTest < ActionController::TestCase
   end
 
   def assert_includes_user(user)
-    assert_includes autocomplete_results, { "id" => user.id, "text" => user.name_or_default }
+    assert_includes autocomplete_results, { "id" => user.id, "text" => user.name }
   end
 
   def assert_not_includes_user(user)

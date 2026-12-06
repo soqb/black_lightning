@@ -73,7 +73,7 @@ class Admin::ShowCrewImportsController < AdminController
       @event.team_members.find_or_initialize_by(user: user).update!(position: row[:position])
       results[:added] += 1
     rescue ActiveRecord::RecordInvalid => e
-      results[:errors] << "#{row[:original_name]}: #{e.record.errors.full_messages.to_sentence}"
+      results[:errors] << "#{row[:name]}: #{e.record.errors.full_messages.to_sentence}"
     end
 
     (import_data["existing_team_members"] || {}).each do |user_id, data|
@@ -113,7 +113,7 @@ class Admin::ShowCrewImportsController < AdminController
       (item[:existing_users] || [ item[:existing_user] ].compact).each do |user|
         next unless (member = team[user.id])
 
-        existing[user.id] = { "user_name" => user.name_or_email, "current_position" => member.position, "new_position" => item[:row][:position] }
+        existing[user.id] = { "user_name" => user.name, "current_position" => member.position, "new_position" => item[:row][:position] }
       end
     end
   end

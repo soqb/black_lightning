@@ -150,16 +150,16 @@ module Reimbursements
       MailboxPollJob.perform_now
 
       assert_match(/no usable receipt/, @mailbox.replies.first.last)
-      assert_includes @mailbox.replies.first.last, "Hi Pat,",
-                      "the sender was matched, so greet Pat Producer by first name"
+      assert_includes @mailbox.replies.first.last, "Hi Pat Producer,",
+                      "the sender was matched, so greet Pat Producer by name"
       assert_equal [ [ "msg1", :rejected ] ], @mailbox.moves
       assert_equal 0, Expense.count
     end
 
-    # The heredocs don't escape, and User#first_name is self-service editable.
+    # The heredocs don't escape, and User#name is self-service editable.
     test "a payee name containing markup is escaped into the reply" do
       setup_job(messages: [ inbound_message(from: "mallory@example.com") ])
-      create_reimbursements_person(name: "<script>alert(1)</script> Mallory",
+      create_reimbursements_person(name: "<script>alert(1)</script>",
                                    email: "mallory@example.com")
 
       MailboxPollJob.perform_now
@@ -203,7 +203,7 @@ module Reimbursements
       assert_equal 1, expense.receipt_files.count
       reply_html = @mailbox.replies.sole.last
       assert_includes reply_html, "/admin/reimbursements/expenses/#{expense.record_id}/edit"
-      assert_includes reply_html, "Hi Pat,", "the draft's payee is greeted by first name"
+      assert_includes reply_html, "Hi Pat Producer,", "the draft's payee is greeted by name"
       assert_includes reply_html, "won't see the claim until you submit"
       assert_equal [ [ "msg1", :processed ] ], @mailbox.moves
     end

@@ -118,7 +118,7 @@ module Reimbursements
 
       reminder = mailer_calls(:owner_sign_off_reminder).sole.last
       assert_equal [ owner_person.email ], reminder[:to]
-      assert_equal "Olive", reminder[:greeting_name]
+      assert_equal "Olive Owner", reminder[:greeting_name]
       assert_equal [ first.auto_number, second.auto_number ].sort,
                    reminder[:rows].map { |row| row[:auto_number] }.sort
       assert_equal owned_budget.name, reminder[:rows].first[:budget_name]

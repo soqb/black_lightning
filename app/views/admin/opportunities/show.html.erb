@@ -21,7 +21,7 @@
     visibility: @opportunity.email_visibility.humanize,
     "Apply link" => (@opportunity.apply_url.present? ? link_to(@opportunity.apply_url, @opportunity.apply_url, target: '_blank', rel: 'noopener') : nil),
     roles: roles_content,
-    created_by: @opportunity.attribution_label(@current_user, include_submitter_email: true),
+    created_by: @opportunity.attribution_label(include_submitter_email: true),
     external: @opportunity.external? ? 'Submitted externally (no account)' : nil,
     approved_by: (@opportunity.approver.nil? ? 'Not Approved' : @opportunity.approver.name if can?(:edit, @opportunity) || can?(:approve, @opportunity)),
     active: @opportunity.active? ? 'This opportunity is currently active' : 'This opportunity is not active. An opportunity is only active when the expiration date has not been reached and it has been approved.',
@@ -31,7 +31,7 @@
 <% unless @opportunity.no_one? %>
   <% display_email = @opportunity.resolved_contact_email %>
   <% if display_email.present? %>
-    <% fields[:contact] = { type: 'content', content: safe_join([ "You can contact #{@opportunity.submitter_display_name(@current_user)} by emailing them at ", mail_to(display_email), "." ]) } %>
+    <% fields[:contact] = { type: 'content', content: safe_join([ "You can contact #{@opportunity.submitter_display_name} by emailing them at ", mail_to(display_email), "." ]) } %>
   <% end %>
 <% end %>
 

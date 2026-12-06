@@ -26,7 +26,7 @@ module Reimbursements
           forecast.reason,
           # A standalone forecast has no batched revision: empty, not "-".
           forecast.budget_update && update_label(forecast.budget_update),
-          forecast.budget_update&.created_by&.full_name,
+          forecast.budget_update&.created_by&.name,
           owner.financial_year&.label,
           cost_centre_name(owner.cost_centre_id)
         ]

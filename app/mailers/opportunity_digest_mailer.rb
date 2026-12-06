@@ -4,7 +4,7 @@ class OpportunityDigestMailer < ApplicationMailer
     @opportunities = opportunities
 
     mail(
-      to: email_address_with_name(@user.email, @user.full_name),
+      to: email_address_with_name(@user.email, @user.name),
       subject: "Opportunities awaiting review"
     )
   end

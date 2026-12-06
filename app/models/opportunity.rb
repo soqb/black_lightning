@@ -7,12 +7,12 @@
 #  apply_url         :string(255)
 #  approved          :boolean
 #  author            :string(255)
-#  compensation_type :integer          default(4), not null
+#  compensation_type :integer          default("tbc"), not null
 #  contact_email     :string(255)
 #  dates             :string(255)
 #  description       :text(16777215)
-#  email_visibility  :integer          default(0), not null
-#  experience_level  :integer          default(0), not null
+#  email_visibility  :integer          default("no_one"), not null
+#  experience_level  :integer          default("any"), not null
 #  expiry_date       :date
 #  location          :string(255)
 #  project           :string(255)
@@ -120,12 +120,12 @@ class Opportunity < ApplicationRecord
     creator_id.present? && submitter_name.present?
   end
 
-  def attribution_label(viewer = nil, include_submitter_email: false)
+  def attribution_label(include_submitter_email: false)
     return submitter_name if external?
-    return creator&.name(viewer) unless on_behalf_of?
+    return creator&.name unless on_behalf_of?
 
     email = " (#{submitter_email})" if include_submitter_email && submitter_email.present?
-    "#{creator&.name(viewer)}, on behalf of #{submitter_name}#{email}"
+    "#{creator&.name}, on behalf of #{submitter_name}#{email}"
   end
 
   # An expiry_date of today already counts as past, so this drops it from the public listing.
@@ -165,8 +165,8 @@ class Opportunity < ApplicationRecord
   end
 
   # Prefers the submitter, mirroring resolved_contact_email, so name and email describe one person.
-  def submitter_display_name(viewer = nil)
-    submitter_name.presence || creator&.name(viewer)
+  def submitter_display_name
+    submitter_name.presence || creator&.name
   end
 
   def css_class

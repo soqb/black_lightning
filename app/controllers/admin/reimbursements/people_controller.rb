@@ -54,7 +54,7 @@ module Admin
       # Names the record they resolved to rather than minting a duplicate.
       def redirect_to_existing(user, person)
         redirect_to admin_reimbursements_people_path,
-                    alert: "#{user.name_or_email} is already in the registry as " \
+                    alert: "#{user.name} is already in the registry as " \
                            "#{person.name.presence || person.email}."
       end
 

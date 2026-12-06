@@ -4,11 +4,11 @@ class Tasks::Logic::Users
 
     users.each do |user|
       user.phone_number = nil
-      Rails.logger.info "#{user.name_or_email}: Cleared phone number"
+      Rails.logger.info "#{user.name}: Cleared phone number"
 
       unless user.save
         # simplecov:disable
-        Rails.logger.warn "WARNING: Could not save #{user.name_or_email}"
+        Rails.logger.warn "WARNING: Could not save #{user.name}"
         # simplecov:enable
       end
     end

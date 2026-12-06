@@ -2,7 +2,7 @@ module LinkHelper
   def user_link(user, use_public_link_as_fallback)
     return "User Not Found" if user.nil?
 
-    name = user.name(current_ability)
+    name = user.name
 
     if current_ability.can?(:read, user)
       link_to name, admin_user_path(user)

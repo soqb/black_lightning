@@ -7,7 +7,7 @@
 #  expired_at :datetime
 #  reason     :text(255)
 #  started_at :datetime
-#  status     :integer          default(0), not null
+#  status     :integer          default("active"), not null
 #  created_at :datetime         not null
 #  group_id   :integer
 #  user_id    :integer

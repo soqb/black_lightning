@@ -70,7 +70,7 @@ class ApplicationController < ActionController::Base
     Honeybadger.notify(exception, context: {
       user_id: current_user&.id,
       user_email: current_user&.email,
-      user_name: current_user&.name_or_email,
+      user_name: current_user&.name,
       path: request.fullpath,
       http_method: request.method,
       request_id: request.request_id

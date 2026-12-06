@@ -90,7 +90,7 @@ class Admin::MembershipImportsController < AdminController
       results[:skipped] += 1
     end
   rescue StandardError => e
-    results[:errors] << "Error processing #{row[:original_name]}: #{e.message}"
+    results[:errors] << "Error processing #{row[:name]}: #{e.message}"
   end
 
   def activate(user)
@@ -108,7 +108,7 @@ class Admin::MembershipImportsController < AdminController
   def fill_blanks(user, row, names: false)
     user.update(email: row[:email]) if row[:email].present? && user.email.match?(/\Aunknown_.*@bedlamtheatre\.co\.uk\z/)
 
-    (%i[student_id associate_id] + (names ? %i[first_name last_name] : [])).each do |attribute|
+    (%i[student_id associate_id] + (names ? %i[name short_name] : [])).each do |attribute|
       user.update(attribute => row[attribute]) if row[attribute].present? && user[attribute].blank?
     end
   end

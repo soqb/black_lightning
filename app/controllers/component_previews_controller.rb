@@ -6,6 +6,6 @@ class ComponentPreviewsController < ViewComponentsController
   private
 
   def current_user
-    @current_user ||= User.where.not(first_name: [ nil, "" ]).first || User.first
+    @current_user ||= User.where.not(name: [ nil, "" ]).first || User.first
   end
 end

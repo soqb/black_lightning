@@ -21,7 +21,7 @@ class SelectTest < ApplicationSystemTestCase
     search_remote_select("Pet")
     assert_selector ".ts-dropdown-content .option", text: "Peter Peanut", wait: 5
 
-    FactoryBot.create(:member, first_name: "Petunia", last_name: "Latecomer")
+    FactoryBot.create(:member, name: "Petunia Latecomer")
     execute_script("document.body.dataset.before = 'yes'; Turbo.visit(arguments[0])", new_admin_debt_checker_path)
     assert_no_selector "body[data-before]", wait: 5
 

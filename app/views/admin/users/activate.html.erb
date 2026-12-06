@@ -6,8 +6,8 @@
     <p class="text-gray-500 text-sm px-2 mb-2">Enter the details of a new member here to send them a profile completion email.</p>
 
     <%= f.input :email, required: true, autofocus: true %>
-    <%= f.input :first_name, required: true %>
-    <%= f.input :last_name, required: true %>
+    <%= f.input :name, required: true %>
+    <%= f.input :short_name %>
     <%= f.input :student_id, hint: 'Optional - format: s1234567' %>
     <%= f.input :associate_id, hint: 'Optional - format: ASSOC123' %>
 

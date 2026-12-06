@@ -26,7 +26,7 @@ module Reimbursements
     private
 
     def create_person(user)
-      person = @store.create_person!(name: user.full_name.presence || user.email, email: user.email)
+      person = @store.create_person!(name: user.name.presence || user.email, email: user.email)
       remember!(user, person)
       person
     end

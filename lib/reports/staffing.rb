@@ -26,7 +26,7 @@ class Reports::Staffing
     current_date = Date.new(@start_year, 1, 1)
 
     # Pluck only the emitted columns, not a User per member held across every sheet.
-    members = User.in_group(:member).order(:last_name, :first_name).pluck(:id, :first_name, :last_name, :email)
+    members = User.in_group(:member).order(:name).pluck(:id, :name, :email)
     member_ids = members.map(&:first)
 
     owes_staffing = wb.styles.add_style(fg_color: "FF0000", b: true, type: :dxf)
@@ -50,10 +50,9 @@ class Reports::Staffing
           .select("user_id, COUNT(DISTINCT admin_staffings.id) as count")
           .each_with_object({}) { |result, hash| hash[result.user_id] = result.count }
 
-        members.each do |id, first_name, last_name, email|
+        members.each do |id, name, email|
           sheet.add_row([
-            first_name,
-            last_name,
+            name,
             email,
             staffing_counts[id] || 0,
             past_shows[id] || 0,

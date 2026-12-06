@@ -12,7 +12,7 @@
     <dt class="font-medium">Effective date</dt>
     <dd><%= reimbursements_date(@budget_update.effective_date) %></dd>
     <dt class="font-medium">Logged by</dt>
-    <dd><%= @budget_update.created_by&.full_name.presence || "-" %></dd>
+    <dd><%= @budget_update.created_by&.name.presence || "-" %></dd>
     <% if @budget_update.note.present? %>
       <dt class="font-medium">Note</dt>
       <dd><q><%= @budget_update.note %></q></dd>

@@ -33,8 +33,8 @@
           <% user = match[:user] %>
           <% in_debt = @in_debt_ids.include?(user.id) %>
           <tr class="<%= in_debt ? 'table-danger' : '' %>">
-            <td><%= match[:row][:original_name] %></td>
-            <td><%= link_to user.name_or_email, admin_user_path(user) %></td>
+            <td><%= match[:row][:name] %></td>
+            <td><%= link_to user.name, admin_user_path(user) %></td>
             <td><%= match[:match_type] %></td>
             <%= render "status_cells", user: user, in_debt: in_debt %>
           </tr>
@@ -66,14 +66,14 @@
             <tr class="<%= in_debt ? 'table-danger' : '' %>">
               <% if i == 0 %>
                 <td rowspan="<%= match[:existing_users].size %>">
-                  <strong><%= match[:row][:original_name] %></strong>
+                  <strong><%= match[:row][:name] %></strong>
                   <% if match[:row][:email].present? %>
                     <br><small class="text-gray-500"><%= match[:row][:email] %></small>
                   <% end %>
                 </td>
               <% end %>
               <td>
-                <%= link_to user.name_or_email, admin_user_path(user) %>
+                <%= link_to user.name, admin_user_path(user) %>
                 <small class="text-gray-500">(<%= format_years_active_label(years) %>)</small>
                 <br><small class="text-gray-500"><%= user.email %></small>
               </td>
@@ -102,7 +102,7 @@
       <tbody>
         <% @unmatched.each do |row| %>
           <tr>
-            <td><%= row[:original_name] %></td>
+            <td><%= row[:name] %></td>
             <td><%= row[:email] %></td>
             <td><%= row[:student_id] %></td>
           </tr>

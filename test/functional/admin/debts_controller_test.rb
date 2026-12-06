@@ -39,7 +39,7 @@ class Admin::DebtsControllerTest < ActionController::TestCase
   end
 
   test "index responds to a turbo_stream request with q params using the results fragment" do
-    get :index, params: { q: { last_name_cont: @member.last_name } }, format: :turbo_stream
+    get :index, params: { q: { name_cont: @member.name } }, format: :turbo_stream
 
     assert_response :success
     assert_equal "text/vnd.turbo-stream.html", response.media_type

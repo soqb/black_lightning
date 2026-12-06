@@ -53,8 +53,7 @@ module Importable
 
     User.create!(
       email: email,
-      first_name: row[:first_name],
-      last_name: row[:last_name],
+      name: row[:name],
       student_id: row[:student_id],
       associate_id: row[:associate_id],
       password: Devise.friendly_token[0, 20]

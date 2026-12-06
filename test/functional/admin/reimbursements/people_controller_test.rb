@@ -143,7 +143,7 @@ module Admin
                           "the audit line must not embed the full sort code"
       assert_not_includes details.notes, "089999",
                           "the audit line must not embed the full sort code undashed either"
-      assert_includes details.notes, "by #{@user.name_or_email} (##{@user.id})"
+      assert_includes details.notes, "by #{@user.name} (##{@user.id})"
     end
 
     test "the audit line is appended to existing notes, preserving them" do
@@ -299,7 +299,7 @@ module Admin
 
       assert_redirected_to admin_reimbursements_people_path
       person = ::Reimbursements::Person.order(:id).last
-      assert_equal chosen.full_name, person.name
+      assert_equal chosen.name, person.name
       assert_equal chosen.email, person.email
       assert_equal person.id, chosen.reload.reimbursements_person_id,
                    "the PersonLink must be remembered for next time"

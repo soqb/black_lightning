@@ -1,7 +1,6 @@
 class SearchFormComponentPreview < ViewComponent::Preview
   FIELDS = {
-    first_name_cont: { label: "First name" },
-    last_name_cont: { label: "Last name" },
+    name_cont: { label: "My Name" },
     email_cont: {},
     phone_number_cont: { label: "Phone" },
     username_cont: { label: "Username" },

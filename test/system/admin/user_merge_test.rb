@@ -3,7 +3,7 @@ require "application_system_test_case"
 class Admin::UserMergeTest < ApplicationSystemTestCase
   test "choosing a user to merge opens the preview at a URL naming that user" do
     target = users(:admin)
-    source = FactoryBot.create(:member, first_name: "Petronella", last_name: "Mergeworthy")
+    source = FactoryBot.create(:member, name: "Petronella Mergeworthy")
     login_as target
 
     visit merge_admin_user_path(target)

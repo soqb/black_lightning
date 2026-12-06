@@ -2,7 +2,7 @@
 # (group membership; `remove_url` maps a user id to its path) or their attendance count
 # (maintenance sessions).
 class UsersTableComponent < ViewComponent::Base
-  SEARCH_FIELDS = { full_name_cont: { slug: "defaults.name" } }.freeze
+  SEARCH_FIELDS = { name_cont: { slug: "defaults.name" } }.freeze
 
   def initialize(users:, url:, q: nil, remove_url: nil, credit_counts: nil)
     @users = users

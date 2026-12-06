@@ -82,16 +82,6 @@ module ImportParsing
       row.find { |header, _| header.to_s.downcase.include?(keyword.downcase) }&.last
   end
 
-  def parse_name(name_string)
-    name = name_string.to_s.strip
-    name_parts = name.split(/\s+/, 2)
-    {
-      original_name: name,
-      first_name: name_parts[0].to_s,
-      last_name: name_parts[1].to_s
-    }
-  end
-
   # "ID", "Student ID", "associate_id", "userid" and the like.
   ID_COLUMN_PATTERN = /\A(student|associate|user)?[\s_]*id\z/i
 

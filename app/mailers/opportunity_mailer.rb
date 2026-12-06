@@ -4,7 +4,7 @@ class OpportunityMailer < ApplicationMailer
     @user = opportunity.creator
 
     mail(
-      to: email_address_with_name(@user.email, @user.full_name),
+      to: email_address_with_name(@user.email, @user.name),
       subject: "Your opportunity \"#{opportunity.display_title}\" expires in 3 days"
     )
   end

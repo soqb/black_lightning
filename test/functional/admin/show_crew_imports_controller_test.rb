@@ -45,12 +45,12 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
   end
 
   test "preview shows a section for every bucket, each row with its decision" do
-    on_team = FactoryBot.create(:user, first_name: "Olive", last_name: "Qonteam", student_id: "s1000007")
+    on_team = FactoryBot.create(:user, name: "Olive Qonteam", student_id: "s1000007")
     @show.team_members.create!(user: on_team, position: "Producer")
-    FactoryBot.create(:user, first_name: "Ian", last_name: "Qbyid", student_id: "s1000002")
-    FactoryBot.create(:user, first_name: "Emma", last_name: "Qbyemail", email: "emma.q@example.com")
-    alex = FactoryBot.create(:user, first_name: "Alex", last_name: "Qzarquon", student_id: "s1000004")
-    alexander = FactoryBot.create(:user, first_name: "Alexander", last_name: "Qzarquon")
+    FactoryBot.create(:user, name: "Ian Qbyid", student_id: "s1000002")
+    FactoryBot.create(:user, name: "Emma Qbyemail", email: "emma.q@example.com")
+    alex = FactoryBot.create(:user, name: "Alex Qzarquon", student_id: "s1000004")
+    alexander = FactoryBot.create(:user, name: "Alexander Qzarquon")
     other_show = FactoryBot.create(:show, start_date: Date.current)
     [ alex, alexander ].each { |user| other_show.team_members.create!(user: user, position: "Crew") }
 
@@ -132,7 +132,7 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
 
   test "confirm creates new user and adds to crew" do
     cache_key = write_crew_cache(create_new: [
-      import_entry(index: 0, original_name: "New Director", first_name: "New", last_name: "Director", student_id: "s9999999", email: "new@example.com", position: "Director")
+      import_entry(index: 0, name: "New Director", student_id: "s9999999", email: "new@example.com", position: "Director")
     ])
 
     assert_difference [ "User.count", "@show.team_members.count" ], 1 do
@@ -149,9 +149,9 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
   test "confirm names a row that cannot be created and still processes the others" do
     FactoryBot.create(:user, email: "taken@example.com")
     cache_key = write_crew_cache(create_new: [
-      import_entry(index: 0, original_name: "Good Person", first_name: "Good", last_name: "Person", student_id: "s9999999", email: "good@example.com", position: "Director"),
-      import_entry(index: 1, original_name: "Clash Person", first_name: "Clash", last_name: "Person", student_id: "s8888888", email: "taken@example.com", position: "Producer"),
-      import_entry(index: 2, original_name: "Last Person", first_name: "Last", last_name: "Person", student_id: "s7777777", email: "last@example.com", position: "Designer")
+      import_entry(index: 0, name: "Good Person", student_id: "s9999999", email: "good@example.com", position: "Director"),
+      import_entry(index: 1, name: "Clash Person", student_id: "s8888888", email: "taken@example.com", position: "Producer"),
+      import_entry(index: 2, name: "Last Person", student_id: "s7777777", email: "last@example.com", position: "Designer")
     ])
 
     assert_difference "User.count", 2 do
@@ -166,7 +166,7 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
   test "confirm adds existing user to crew" do
     user = FactoryBot.create(:user, student_id: "s1234567")
     cache_key = write_crew_cache(exact_match_id: [
-      import_entry(index: 0, existing_user_id: user.id, original_name: "Test User", first_name: "Test", last_name: "User", student_id: "s1234567", email: "test@example.com", position: "Producer")
+      import_entry(index: 0, existing_user_id: user.id, name: "Test User", student_id: "s1234567", email: "test@example.com", position: "Producer")
     ])
 
     assert_no_difference "User.count" do
@@ -181,7 +181,7 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
 
   test "confirm skips when action is skip" do
     cache_key = write_crew_cache(create_new: [
-      import_entry(index: 0, original_name: "Skip User", first_name: "Skip", last_name: "User", student_id: "s8888888", email: "skip@example.com", position: "Director")
+      import_entry(index: 0, name: "Skip User", student_id: "s8888888", email: "skip@example.com", position: "Director")
     ])
 
     assert_no_difference [ "User.count", "@show.team_members.count" ] do
@@ -238,10 +238,10 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
   end
 
   test "confirm adds selected user to crew when action is link_<id>" do
-    user1 = FactoryBot.create(:user, first_name: "Alex", last_name: "Kerr")
-    user2 = FactoryBot.create(:user, first_name: "Alexander", last_name: "Kerr")
+    user1 = FactoryBot.create(:user, name: "Alex Kerr")
+    user2 = FactoryBot.create(:user, name: "Alexander Kerr")
     cache_key = write_crew_cache(fuzzy_match: [
-      import_entry(index: 0, existing_user_ids: [ user1.id, user2.id ], original_name: "Alex Kerr", first_name: "Alex", last_name: "Kerr", student_id: nil, email: nil, position: "Director")
+      import_entry(index: 0, existing_user_ids: [ user1.id, user2.id ], name: "Alex Kerr", student_id: nil, email: nil, position: "Director")
     ])
 
     assert_difference("TeamMember.count", 1) do
@@ -267,7 +267,7 @@ class Admin::ShowCrewImportsControllerTest < ActionController::TestCase
   def setup_existing_team_member_cache(on_team_row: false)
     user = FactoryBot.create(:user, student_id: "s1234567")
     team_member = @show.team_members.create!(user: user, position: "Producer")
-    existing = { user.id.to_s => { "user_name" => user.name_or_email, "current_position" => "Producer", "new_position" => "Director" } }
+    existing = { user.id.to_s => { "user_name" => user.name, "current_position" => "Producer", "new_position" => "Director" } }
     exact = on_team_row ? [ import_entry(index: 0, existing_user_id: user.id, student_id: "s1234567", position: "Director") ] : []
 
     [ user, team_member, write_crew_cache(existing:, exact_match_id: exact) ]

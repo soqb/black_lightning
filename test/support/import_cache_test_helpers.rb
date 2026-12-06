@@ -20,8 +20,8 @@ module ImportCacheTestHelpers
 
   def create_me_and_skip_me_entries
     [
-      import_entry(index: 1, original_name: "Create Me", first_name: "Create", last_name: "Me", student_id: "s2222222", email: "create@example.com"),
-      import_entry(index: 2, original_name: "Skip Me", first_name: "Skip", last_name: "Me", student_id: "s3333333", email: "skip@example.com")
+      import_entry(index: 1, name: "Create Me", student_id: "s2222222", email: "create@example.com"),
+      import_entry(index: 2, name: "Skip Me", student_id: "s3333333", email: "skip@example.com")
     ]
   end
 end

@@ -47,7 +47,7 @@ class Admin::GroupLicencesIndexComponent < ViewComponent::Base
 
     def user_form_field(f)
         if @implied[:user].blank?
-            f.input :user_id, collection: User.order_by_last_name_first, required: true
+            f.input :user_id, collection: User.order(:name), required: true
         else
             f.hidden_field :user_id, value: @implied[:user].id
         end
@@ -63,7 +63,7 @@ class Admin::GroupLicencesIndexComponent < ViewComponent::Base
 
     def explicit_search_fields
         fields = {}
-        fields[:user_full_name_cont] = { slug: "defaults.user_full_name" } if @implied[:user].blank?
+        fields[:user_name_cont] = { slug: "defaults.user_name" } if @implied[:user].blank?
         fields[:group_name_cont] = { slug: "defaults.group" } if @implied[:group].blank?
         fields
     end

@@ -5,8 +5,8 @@ class DevAuthControllerTest < ActionDispatch::IntegrationTest
     @claude_user = User.create!(
       email: "unknown_claude@bedlamtheatre.co.uk",
       password: SecureRandom.hex(20),
-      first_name: "Claude",
-      last_name: "Dev",
+      name: "Claude Dev",
+      short_name: "Claude",
       consented: Time.current,
       profile_completed_at: Time.current
     )

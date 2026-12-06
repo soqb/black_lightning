@@ -20,6 +20,6 @@
   <li class="list-row text-sm text-gray-500">
     <% unassociated_job_count = @user.staffing_jobs.unassociated.size %>
     <% unassociated_sessions_count = @user.maintenance_credits.unassociated.size %>
-    <%= "#{(@user == current_user) ? "You have" : "#{@user.name(current_user)} has"} staffed #{pluralize(unassociated_job_count, 'staffing slot', 'staffing slots')} and attended #{pluralize(unassociated_sessions_count, 'maintenance session', 'maintenance sessions')} that are not associated with any debt." %>
+    <%= "#{(@user == current_user) ? "You have" : "#{@user.name} has"} staffed #{pluralize(unassociated_job_count, 'staffing slot', 'staffing slots')} and attended #{pluralize(unassociated_sessions_count, 'maintenance session', 'maintenance sessions')} that are not associated with any debt." %>
   </li>
 </ul>

@@ -7,6 +7,10 @@
 # Database name: primary
 #
 #  id                            :integer          not null, primary key
+#  avatar_content_type           :string(255)
+#  avatar_file_name              :string(255)
+#  avatar_file_size              :integer
+#  avatar_updated_at             :datetime
 #  bio                           :text(16777215)
 #  calendar_email                :string(255)
 #  calendar_token                :string(255)
@@ -15,10 +19,9 @@
 #  current_sign_in_ip            :string(255)
 #  email                         :string(255)      default(""), not null
 #  encrypted_password            :string(255)      default(""), not null
-#  first_name                    :string(255)
-#  last_name                     :string(255)
 #  last_sign_in_at               :datetime
 #  last_sign_in_ip               :string(255)
+#  name                          :string(255)      not null
 #  not_duplicate_user_ids        :json
 #  phone_number                  :string(255)
 #  pretix_customer_identifier    :string(190)
@@ -29,6 +32,7 @@
 #  remember_token                :string(255)
 #  reset_password_sent_at        :datetime
 #  reset_password_token          :string(255)
+#  short_name                    :string(255)
 #  sign_in_count                 :integer          default(0)
 #  username                      :string(255)
 #  created_at                    :datetime         not null
@@ -44,7 +48,7 @@
 #  index_users_on_associate_id                   (associate_id)
 #  index_users_on_calendar_token                 (calendar_token) UNIQUE
 #  index_users_on_email                          (email) UNIQUE
-#  index_users_on_last_name                      (last_name)
+#  index_users_on_name                           (name)
 #  index_users_on_pretix_customer_identifier     (pretix_customer_identifier) UNIQUE
 #  index_users_on_profile_completed_at           (profile_completed_at)
 #  index_users_on_reimbursements_cost_centre_id  (reimbursements_cost_centre_id)
@@ -58,13 +62,11 @@
 #  fk_rails_...  (reimbursements_person_id => reimbursements_people.id)
 #
 class User < ApplicationRecord
-  # Paperclip's metadata, unused since the files moved to ActiveStorage. A later deploy drops them.
-  self.ignored_columns += %w[avatar_content_type avatar_file_name avatar_file_size avatar_updated_at]
-
   validates :email, :encrypted_password, :reset_password_token, :current_sign_in_ip, :last_sign_in_ip,
-            :first_name, :last_name, :phone_number, :username,
+            :name, :short_name, :phone_number, :username,
             :remember_token, :student_id, :associate_id, :calendar_token, :calendar_email,
             :profile_completion_salt, length: { maximum: 255 }
+  validates :name, presence: true, allow_blank: false
   validates :bio, length: { maximum: 16777215 }
   before_save :unify_numbers
   before_save :ensure_profile_completion_salt
@@ -160,11 +162,13 @@ class User < ApplicationRecord
       normalized
     end
   }
-  normalizes :first_name, :last_name, :username, with: ->(name) { name&.strip }
+  normalizes :name, :short_name, :username, with: ->(name) { name&.strip }
   normalizes :associate_id, with: ->(id) { id&.strip&.upcase }
 
-  scope :order_by_last_name_first, -> { order(:last_name, :first_name) }
-  scope :search_by_name, ->(q) { where("CONCAT(first_name, ' ', last_name) LIKE ?", "%#{q}%") }
+  scope :search_by_name, ->(q) {
+    m = "%#{q}%"
+    where("CONCAT(name) LIKE ?", m).or(where("CONCAT(short_name) LIKE ?", m))
+  }
 
   scope :in_group, ->(group) {
       group = Group.resolve(group)
@@ -192,7 +196,7 @@ class User < ApplicationRecord
   end
 
   def self.ransackable_attributes(auth_object = nil)
-    attributes = %w[first_name last_name full_name]
+    attributes = %w[name short_name name]
     attributes += %w[bio email public_profile student_id associate_id member_id] if auth_object.can?(:read, User)
     attributes += %w[activation_state consented email ever_activated phone_number username sign_in_count] if auth_object.can?(:manage, User)
 
@@ -209,39 +213,11 @@ class User < ApplicationRecord
 
   delegate :can?, :cannot?, to: :ability
 
-  # Returns the name if present, and the email if the user has the permission.
-  # Can also be the current_ability instead of the current_user.
-  # Should be your primary option of displaying a name
-  def name(current_user = nil)
-    if current_user.present? && current_user.can?(:show, self)
-      name_or_email
-    else
-      name_or_default
-    end
-  end
+  def nice_name = short_name.presence || name
 
-  # Returns true if the users first_name and last_name are set.
-  def name?
-    first_name.present? && last_name.present?
-  end
-
-  # A quick way of getting the user's full name.
-  def name_or_default
-    return full_name unless full_name.blank?
-
-    "No Name Set"
-  end
-
-  def full_name
-    "#{first_name} #{last_name}".strip
-  end
-
-  # A quick way to get the user's full name, if they have a name, or their email.
-  # Does not check for permissions.
-  def name_or_email
-    return name_or_default if name?
-
-    email
+  def vocative(postfix = "", prefix = nil)
+    prefix = postfix.blank? ? " " : ""
+    prefix + nice_name + postfix
   end
 
   def calendar_email_for_invites
@@ -259,12 +235,12 @@ class User < ApplicationRecord
     end
   end
 
-  ransacker :full_name, formatter: proc { |v| v.downcase } do |parent|
+  ransacker :name, formatter: proc { |v| v.downcase } do |parent|
     # Alternative
-    # Arel.sql("CONCAT_WS(' ', users.first_name, users.last_name)")
+    # Arel.sql("CONCAT_WS(' ', users.name, users.short_name)")
     Arel::Nodes::NamedFunction.new("LOWER",
       [ Arel::Nodes::NamedFunction.new("concat_ws",
-        [ Arel::Nodes::SqlLiteral.new("' '"), parent.table[:first_name], parent.table[:last_name] ]) ])
+        [ Arel::Nodes::SqlLiteral.new("' '"), parent.table[:name], parent.table[:short_name] ]) ])
   end
 
   # Combined ransacker for searching both student_id and associate_id
@@ -449,7 +425,7 @@ class User < ApplicationRecord
   end
 
   KEEPABLE_FIELDS = {
-    "name" => %i[first_name last_name], "email" => %i[email], "phone_number" => %i[phone_number],
+    "name" => %i[name short_name], "email" => %i[email], "phone_number" => %i[phone_number],
     "student_id" => %i[student_id], "associate_id" => %i[associate_id]
   }.freeze
 
@@ -631,28 +607,33 @@ class User < ApplicationRecord
       duplicates[:same_id] << { users: [ sms_user, counterpart ], match_type: :email, id_value: normalized_email }
     end
 
-    duplicate_last_names = shared_values(:last_name)
-
-    if duplicate_last_names.any?
-      all_users = where(last_name: duplicate_last_names).to_a
-      users_by_last_name = all_users.group_by { |u| u.last_name.downcase }
-
-      all_user_ids = all_users.map(&:id)
-      years_active_cache = bulk_years_active_for(all_user_ids)
-
-      duplicate_last_names.each do |ln|
-        users = users_by_last_name[ln.downcase]
-        users.combination(2).each do |u1, u2|
-          next if u1.marked_not_duplicate?(u2)
-          next unless StringSimilarity.fuzzy_name_match?(u1.first_name, u2.first_name)
-
-          bucket = u1.years_overlap?(u2, years_active_cache: years_active_cache) ? :fuzzy_name_overlapping : :fuzzy_name_non_overlapping
-          duplicates[bucket] << { users: [ u1, u2 ], years_active_cache: years_active_cache }
-        end
-      end
+    User.duplicate_fuzzy_name_pair_each do |u1, u2, years_active_cache|
+      bucket = u1.years_overlap?(u2, years_active_cache: years_active_cache) ? :fuzzy_name_overlapping : :fuzzy_name_non_overlapping
+      duplicates[bucket] << { users: [ u1, u2 ], years_active_cache: years_active_cache }
     end
 
     duplicates
+  end
+
+  def self.duplicate_fuzzy_name_pair_each
+    users_by_letter = User.where.not(name: [ nil, "" ])
+                          .select(:id, :name, :not_duplicate_user_ids)
+                          .to_a.group_by { |u| u.name.first.upcase }
+
+    users_by_letter.each do |letter, users|
+      Rails.logger.info "Processing #{users.size} users with full name starting with '#{letter}'"
+      years_active_cache = User.bulk_years_active_for(users.map(&:id))
+
+      users.combination(2).each do |user1, user2|
+        next if user1.marked_not_duplicate?(user2)
+
+        next unless StringSimilarity.fuzzy_name_match?(user1.name, user2.name)
+
+        user1, user2 = User.find(user1.id, user2.id)
+        user1, user2 = user1.id <= user2.id ? [ user1, user2 ] : [ user2, user1 ]
+        yield(user1, user2, years_active_cache)
+      end
+    end
   end
 
   # unscoped: the default ORDER BY clashes with GROUP BY in MySQL.

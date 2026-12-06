@@ -1,6 +1,6 @@
 <% url = admin_proposals_proposal_url(@proposal) %>
 
-<p>Dear <%= @user.first_name %>,</p>
+<p>Dear <%= @user.nice_name %>,</p>
 
 <p>You have been added as <%= @team_member.position %> to the proposal "<%= @proposal.show_title %>".</p>
 

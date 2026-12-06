@@ -60,7 +60,7 @@ class Admin::UserImportsController < AdminController
         results[:skipped] += 1
       end
     rescue ActiveRecord::RecordInvalid => e
-      results[:errors] << "#{row[:original_name]}: #{e.record.errors.full_messages.to_sentence}"
+      results[:errors] << "#{row[:name]}: #{e.record.errors.full_messages.to_sentence}"
     end
 
     message = "Import complete: #{results[:created]} created, #{results[:linked]} linked to existing, #{results[:skipped]} skipped"

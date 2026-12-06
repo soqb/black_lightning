@@ -14,8 +14,8 @@
   <div class="form-inputs">
     <%= f.input :email, required: true, autofocus: true %>
 
-    <%= f.input :first_name, required: true %>
-    <%= f.input :last_name, required: true %>
+    <%= f.input :name, required: true %>
+    <%= f.input :short_name, required: false, hint: "Defaults to your full name." %>
 
     <%= f.input :phone_number, hint: 'It is not mandatory to enter your phone number. A phone number is only required once you want to sign up for staffing slots.' %>
 

@@ -23,7 +23,7 @@ class Admin::DuplicatesController < AdminController
     respond_to do |format|
       format.turbo_stream
       format.html do
-        helpers.append_to_flash(:success, "#{@user1.name_or_email} and #{@user2.name_or_email} marked as not duplicates")
+        helpers.append_to_flash(:success, "#{@user1.name} and #{@user2.name} marked as not duplicates")
         redirect_to admin_duplicates_path
       end
     end

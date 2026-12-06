@@ -12,37 +12,34 @@ module Reimbursements
       person.reload
     end
 
-    test "prefers the linked account's own first_name over the registry name" do
+    test "prefers the linked account's own short_name over the registry name" do
       user = users(:user)
+      user.update!(short_name: "Patty")
       person = create_reimbursements_person(name: "Pat Producer", email: user.email)
       link(person, user)
 
-      assert_equal user.first_name, GreetingName.for(person)
+      assert_equal user.short_name, GreetingName.for(person)
     end
 
-    test "falls back to the registry name when the linked account has no first_name" do
+    test "prefers the linked account's own name over the registry name when no short_name set" do
       user = users(:user)
       person = create_reimbursements_person(name: "Pat Producer", email: user.email)
       link(person, user)
 
-      user.update_column(:first_name, nil)
-      assert_equal "Pat", GreetingName.for(person.reload)
-
-      user.update_column(:first_name, "   ")
-      assert_equal "Pat", GreetingName.for(person.reload)
+      assert_equal user.name, GreetingName.for(person)
     end
 
     # An email-shaped name is what PersonLink writes for a linked user with no full name.
     {
-      "Pat Producer" => "Pat",
+      "Pat Producer" => "Pat Producer",
       "Cher" => "Cher",
-      "  Pat   Producer  " => "Pat",
+      "  Pat Producer  " => "Pat Producer",
       "" => "there",
       "   " => "there",
       "alice@example.com" => "there",
       "alice@example.com Producer" => "there",
-      "PAT PRODUCER" => "PAT",
-      "van der Berg" => "van"
+      "PAT PRODUCER" => "PAT PRODUCER",
+      "van der Berg" => "van der Berg"
     }.each do |name, expected|
       test "#{name.inspect} greets as #{expected}" do
         assert_equal expected, GreetingName.for(Person.new(name: name))
@@ -55,7 +52,7 @@ module Reimbursements
     end
 
     test "a payee-shaped value without a linked account still works" do
-      assert_equal "Pat", GreetingName.for(NamedOnly.new("Pat Producer"))
+      assert_equal "Pat Producer", GreetingName.for(NamedOnly.new("Pat Producer"))
     end
   end
 end

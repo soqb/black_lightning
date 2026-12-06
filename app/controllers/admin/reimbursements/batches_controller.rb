@@ -231,7 +231,7 @@ module Admin
       end
 
       def default_sender
-        current_user.try(:full_name).presence || @cost_centre.finance_sender_name
+        current_user.try(:name).presence || @cost_centre.finance_sender_name
       end
 
       def blocked_by_paid(paid)

@@ -13,7 +13,7 @@ class Admin::DebtCheckersController < AdminController
 
   def show
     @user = User.find(params[:id])
-    @title = "Debt Check: #{@user.name_or_email}"
+    @title = "Debt Check: #{@user.name}"
   end
 
   def lookup

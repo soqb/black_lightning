@@ -79,8 +79,8 @@ class UserDuplicateDetectionTest < ActiveSupport::TestCase
   # find_potential_duplicates tests
   test "find_potential_duplicates finds users sharing a student_id or associate_id" do
     { student_id: "s1234567", associate_id: "ASSOC123456" }.each do |column, value|
-      user1 = FactoryBot.create(:user, column => value, last_name: "Smith", first_name: "John")
-      user2 = FactoryBot.create(:user, column => value, last_name: "Doe", first_name: "Jane")
+      user1 = FactoryBot.create(:user, column => value, name: "John Smith")
+      user2 = FactoryBot.create(:user, column => value, name: "Jane Doe")
 
       same_id_matches = User.find_potential_duplicates[:same_id].select { |d| d[:id_value] == value }
       assert_equal 1, same_id_matches.size, column.to_s
@@ -103,8 +103,8 @@ class UserDuplicateDetectionTest < ActiveSupport::TestCase
   end
 
   test "find_potential_duplicates finds fuzzy name matches" do
-    user1 = FactoryBot.create(:user, first_name: "Leonardo", last_name: "OConnor")
-    user2 = FactoryBot.create(:user, first_name: "Leo", last_name: "OConnor")
+    user1 = FactoryBot.create(:user, name: "Leonardo OConnor")
+    user2 = FactoryBot.create(:user, name: "Leo OConnor")
 
     duplicates = User.find_potential_duplicates
 
@@ -116,8 +116,8 @@ class UserDuplicateDetectionTest < ActiveSupport::TestCase
   end
 
   test "find_potential_duplicates matches last names that differ only in case" do
-    user1 = FactoryBot.create(:user, first_name: "John", last_name: "Zqxsmith")
-    user2 = FactoryBot.create(:user, first_name: "Jon", last_name: "zqxsmith")
+    user1 = FactoryBot.create(:user, name: "John Zqxsmith")
+    user2 = FactoryBot.create(:user, name: "Jon zqxsmith")
 
     duplicates = User.find_potential_duplicates
 
@@ -125,8 +125,8 @@ class UserDuplicateDetectionTest < ActiveSupport::TestCase
   end
 
   test "find_potential_duplicates excludes marked not-duplicates" do
-    user1 = FactoryBot.create(:user, first_name: "John", last_name: "TestSmith")
-    user2 = FactoryBot.create(:user, first_name: "Jon", last_name: "TestSmith")
+    user1 = FactoryBot.create(:user, name: "John TestSmith")
+    user2 = FactoryBot.create(:user, name: "Jon TestSmith")
 
     user1.mark_not_duplicate(user2)
 

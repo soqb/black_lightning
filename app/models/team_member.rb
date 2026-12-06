@@ -48,7 +48,7 @@ class TeamMember < ActiveRecord::Base
   scope :ordered, -> {
     joins(:user)
       .order(Arel.sql("ISNULL(team_members.display_order), team_members.display_order ASC, " \
-                      "users.first_name ASC, users.last_name ASC, team_members.id ASC"))
+                      "users.name ASC, team_members.id ASC"))
   }
 
   # The in-memory twin of ordered, for the edit form: after a failed save a scope
@@ -58,7 +58,7 @@ class TeamMember < ActiveRecord::Base
   def self.in_display_order(members)
     members.to_a.sort_by do |member|
       [ member.display_order ? 0 : 1, member.display_order || 0,
-        sort_name(member.user&.first_name), sort_name(member.user&.last_name),
+        sort_name(member.user&.name),
         member.id || Float::INFINITY ]
     end
   end

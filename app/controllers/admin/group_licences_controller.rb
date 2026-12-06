@@ -27,7 +27,7 @@ class Admin::GroupLicencesController < AdminController
         @licence.revoke
 
         if @licence.save
-            helpers.append_to_flash(:success, "Revoked the #{@licence.group.name} licence from #{@licence.user.name(current_user)}")
+            helpers.append_to_flash(:success, "Revoked the #{@licence.group.name} licence from #{@licence.user.nice_name}")
         else
             helpers.append_to_flash(:error, "Could not revoke licence")
         end
@@ -40,7 +40,7 @@ class Admin::GroupLicencesController < AdminController
 
         if guard_creation
             if @licence.save
-                helpers.append_to_flash(:success, "Restored the #{@licence.group.name} licence to #{@licence.user.name(current_user)}")
+                helpers.append_to_flash(:success, "Restored the #{@licence.group.name} licence to #{@licence.user.nice_name}")
             else
                 helpers.append_to_flash(:error, "Could not restore licence")
             end
@@ -61,8 +61,7 @@ class Admin::GroupLicencesController < AdminController
     private
 
     def on_create_success
-        username = @licence.user.name(current_user)
-        helpers.append_to_flash(:success, "#{username} has been added to the group of #{@licence.group.name}")
+        helpers.append_to_flash(:success, "#{@licence.user.nice_name} has been added to the group of #{@licence.group.name}")
     end
 
     def referrer_url = request.referrer || admin_group_licences_path
@@ -70,7 +69,7 @@ class Admin::GroupLicencesController < AdminController
     def guard_creation
         uniq = @licence.unique?
         unless uniq
-            helpers.append_to_flash(:success, "#{@licence.user.name(current_user)} already has a licence for the #{@licence.group.name} group")
+            helpers.append_to_flash(:success, "#{@licence.user.nice_name} already has a licence for the #{@licence.group.name} group")
         end
 
         uniq

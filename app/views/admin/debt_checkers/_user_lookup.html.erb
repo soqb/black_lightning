@@ -10,7 +10,7 @@
           <%= f.input :user_id,
                       as: :select,
                       label: false,
-                      collection: selected_user ? [[selected_user.name_or_email, selected_user.id]] : [],
+                      collection: selected_user ? [[selected_user.name, selected_user.id]] : [],
                       selected: selected_user&.id,
                       required: true,
                       wrapper: false,
@@ -19,7 +19,7 @@
                         data: {
                           remote_source: "/admin/users/autocomplete_list",
                           show_non_members: "1",
-                          query_field: "q[full_name_cont]",
+                          query_field: "q[name_cont]",
                           placeholder: "Search by name...",
                           minimum_input_length: "2"
                         }

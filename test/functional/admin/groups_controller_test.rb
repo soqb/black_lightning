@@ -31,10 +31,10 @@ class Admin::GroupsControllerTest < ActionController::TestCase
     assert_response :success
 
     members.each do |member|
-      assert_match html_escape(member.name_or_email), response.body
+      assert_match html_escape(member.name), response.body
     end
 
-    assert_no_match html_escape(user.name_or_email), response.body
+    assert_no_match html_escape(user.name), response.body
 
     assert_match "Please add members from the membership activation page", response.body
   end

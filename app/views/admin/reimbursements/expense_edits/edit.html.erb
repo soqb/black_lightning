@@ -99,7 +99,7 @@
       <% elsif @endorsement&.finance_override? %>
         <dt class="font-medium">Owner sign-off overridden</dt>
         <dd>
-          <%= @endorsement.overridden_by&.name_or_email.presence || "a finance user" %>
+          <%= @endorsement.overridden_by&.name.presence || "a finance user" %>
           on <%= reimbursements_date(@endorsement.endorsed_at) %><% if @endorsement.note.present? %>:
             <q><%= @endorsement.note %></q>
           <% end %>

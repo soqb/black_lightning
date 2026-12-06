@@ -17,6 +17,6 @@ class UsersMailer < ApplicationMailer
     block_name = @user.member? ? "Email - Welcome Email (Member)" : "Email - Welcome Email (Non-Member)"
     @editable_block = Admin::EditableBlock.find_by_name!(block_name)
 
-    mail(to: email_address_with_name(@user.email, @user.full_name), subject: @subject)
+    mail(to: email_address_with_name(@user.email, @user.name), subject: @subject)
   end
 end

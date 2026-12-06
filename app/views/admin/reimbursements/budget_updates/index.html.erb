@@ -41,7 +41,7 @@
                  end %>
               <%= names.any? ? names.sort.join(", ") : pluralize(update.forecasts.size, "budget") %>
             </td>
-            <td class="whitespace-nowrap"><%= update.created_by&.full_name.presence || "-" %></td>
+            <td class="whitespace-nowrap"><%= update.created_by&.name.presence || "-" %></td>
             <td class="whitespace-nowrap text-right">
               <%= link_to "Open", admin_reimbursements_budget_update_path(update.record_id),
                           class: btn_classes(:secondary, :sm) %>

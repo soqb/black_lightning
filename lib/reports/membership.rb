@@ -12,8 +12,8 @@ class Reports::Membership
     package.workbook.add_worksheet(name: "Members") do |sheet|
       sheet.add_row(%w[Firstname Surname Email])
       # pluck the three emitted columns; no need to build a User object per row.
-      User.in_group(:member).pluck(:first_name, :last_name, :email).each do |first_name, last_name, email|
-        sheet.add_row([ first_name, last_name, email ])
+      User.in_group(:member).pluck(:name, :email).each do |name, email|
+        sheet.add_row([ name, email ])
       end
     end
 

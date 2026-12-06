@@ -18,10 +18,10 @@ class Admin::DebtNotificationsControllerTest < ActionController::TestCase
     user = FactoryBot.create(:member)
     debt_notification = FactoryBot.create(:initial_debt_notification, user: user)
 
-    other_user = FactoryBot.create(:member, first_name: name)
+    other_user = FactoryBot.create(:member, name: name)
     other_debt_notification = FactoryBot.create(:initial_debt_notification, user: other_user)
 
-    get :index, params: { first_name: name }
+    get :index, params: { name: name }
 
     assert_response :success
 

@@ -69,19 +69,19 @@ if creds.present? && creds[:issuer].present?
       end
 
       claim :full_name do |resource_owner, scopes|
-        scopes.exists?(:profile) ? resource_owner.name_or_default : ""
+        scopes.exists?(:profile) ? resource_owner.name : ""
       end
 
       claim :name do |resource_owner, scopes|
-        scopes.exists?(:profile) ? resource_owner.name_or_default : ""
+        scopes.exists?(:profile) ? resource_owner.name : ""
       end
 
       claim :family_name do |resource_owner, scopes|
-        scopes.exists?(:profile) ? resource_owner.last_name : ""
+        scopes.exists?(:profile) ? resource_owner.name : ""
       end
 
       claim :given_name do |resource_owner, scopes|
-        scopes.exists?(:profile) ? resource_owner.first_name : ""
+        scopes.exists?(:profile) ? resource_owner.name : ""
       end
     end
   end

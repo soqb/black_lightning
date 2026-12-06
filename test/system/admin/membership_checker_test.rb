@@ -4,7 +4,7 @@ class Admin::MembershipCheckerTest < ApplicationSystemTestCase
   # The result names the person, and people edit their own names.
   test "the result shows markup in a name as text" do
     FactoryBot.create(:editable_block, url: "admin/resources/membership_checker")
-    FactoryBot.create(:user, first_name: "Markup", last_name: "<b>x</b>")
+    FactoryBot.create(:user, name: "Markup <b>x</b>")
     login_as users(:admin)
 
     visit admin_resources_membership_checker_path

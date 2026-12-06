@@ -18,7 +18,7 @@
         debt, :convert_to_staffing_debt,
         variant: :secondary, http_method: :put,
         confirm: "Converting the Maintenance Debt to Staffing Debt", 
-        detail: "Are you sure you want to convert #{debt.user.name current_user}'s Maintenance Debt into a Staffing Debt?" 
+        detail: "Are you sure you want to convert #{debt.user.name}'s Maintenance Debt into a Staffing Debt?" 
       ) %>
 
       <%= render('forgive_button', debt: debt) %>
@@ -33,7 +33,7 @@
         debt, :convert_to_maintenance_debt,
         variant: :secondary, http_method: :put,
         confirm: "Converting the Staffing Debt to Maintenance Debt", 
-        detail: "Are you sure you want to convert #{debt.user.name current_user}'s Staffing Debt into a Maintenance Debt?"
+        detail: "Are you sure you want to convert #{debt.user.name}'s Staffing Debt into a Maintenance Debt?"
       ) %>
 
       <%= render('forgive_button', debt: debt) %>

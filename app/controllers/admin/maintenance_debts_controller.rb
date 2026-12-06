@@ -10,7 +10,7 @@ class Admin::MaintenanceDebtsController < AdminController
 
   # GET /admin/maintenance_debts/1
   def show
-    @title = "Maintenance Debt for #{@maintenance_debt.user.name(current_user)}"
+    @title = "Maintenance Debt for #{@maintenance_debt.user.nice_name}"
 
     super
   end

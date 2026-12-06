@@ -2,8 +2,8 @@ require "test_helper"
 
 class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
   test "creates cached duplicates for fuzzy both names with overlapping years" do
-    user1 = FactoryBot.create(:user, first_name: "Kate", last_name: "Turnbull")
-    user2 = FactoryBot.create(:user, first_name: "Katie", last_name: "Trunbull")
+    user1 = FactoryBot.create(:user, name: "Kate Turnbull")
+    user2 = FactoryBot.create(:user, name: "Katie Trunbull")
 
     RefreshFuzzyBothDuplicatesJob.perform_now
 
@@ -11,8 +11,8 @@ class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
   end
 
   test "creates cached duplicates for fuzzy both names with actual overlapping events" do
-    user1 = FactoryBot.create(:user, first_name: "Leo", last_name: "Johnson")
-    user2 = FactoryBot.create(:user, first_name: "Leon", last_name: "Jonson")
+    user1 = FactoryBot.create(:user, name: "Leo Johnson")
+    user2 = FactoryBot.create(:user, name: "Leon Jonson")
 
     place_users_on_overlapping_shows(user1, user2)
 
@@ -22,8 +22,8 @@ class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
   end
 
   test "creates cached duplicates for fuzzy both names without overlapping years" do
-    user1 = FactoryBot.create(:user, first_name: "Kate", last_name: "Turnbull")
-    user2 = FactoryBot.create(:user, first_name: "Katie", last_name: "Trunbull")
+    user1 = FactoryBot.create(:user, name: "Kate Turnbull")
+    user2 = FactoryBot.create(:user, name: "Katie Trunbull")
 
     place_users_on_non_overlapping_shows(user1, user2)
 
@@ -32,9 +32,9 @@ class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
     assert_cached_pair("no_overlap", user1, user2)
   end
 
-  test "does not create cached duplicates for exact last name matches" do
-    user1 = FactoryBot.create(:user, first_name: "John", last_name: "TestMutex")
-    user2 = FactoryBot.create(:user, first_name: "Jon", last_name: "TestMutex")
+  test "does not create cached duplicates for exact name matches" do
+    user1 = FactoryBot.create(:user, name: "Jon TestMutex")
+    user2 = FactoryBot.create(:user, name: "Jon TestMutex")
 
     RefreshFuzzyBothDuplicatesJob.perform_now
 
@@ -43,8 +43,8 @@ class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
   end
 
   test "excludes marked not-duplicates from cached results" do
-    user1 = FactoryBot.create(:user, first_name: "Kate", last_name: "Turnbull")
-    user2 = FactoryBot.create(:user, first_name: "Katie", last_name: "Trunbull")
+    user1 = FactoryBot.create(:user, name: "Kate Turnbull")
+    user2 = FactoryBot.create(:user, name: "Katie Trunbull")
 
     user1.mark_not_duplicate(user2)
 
@@ -55,8 +55,8 @@ class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
   end
 
   test "clears old cached results before running" do
-    user1 = FactoryBot.create(:user, first_name: "Alice", last_name: "Anderson")
-    user2 = FactoryBot.create(:user, first_name: "Bob", last_name: "Brown")
+    user1 = FactoryBot.create(:user, name: "Alice Anderson")
+    user2 = FactoryBot.create(:user, name: "Bob Brown")
     CachedDuplicate.create!(user1_id: user1.id, user2_id: user2.id, bucket_type: "overlapping")
 
     assert_equal 1, CachedDuplicate.count
@@ -64,18 +64,6 @@ class RefreshFuzzyBothDuplicatesJobTest < ActiveJob::TestCase
     RefreshFuzzyBothDuplicatesJob.perform_now
 
     assert_equal 0, CachedDuplicate.count, "Should clear old cached results"
-  end
-
-  test "ignores users with nil last names" do
-    # Nil last names are left out of the query, so nothing reaches the matcher.
-    user1 = FactoryBot.create(:user, first_name: "Alice", last_name: nil)
-    user2 = FactoryBot.create(:user, first_name: "Bob", last_name: nil)
-
-    assert_nothing_raised do
-      RefreshFuzzyBothDuplicatesJob.perform_now
-    end
-
-    assert_equal 0, CachedDuplicate.count
   end
 
   private

@@ -12,7 +12,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should create as admin" do
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
 
     post :create, params: { group_licence: { group_id: @group.id, user_id: user.id } }
 
@@ -23,7 +23,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should not create for user already has the group" do
-    user = FactoryBot.create(:member, first_name: "Dennis", last_name: "the Donkey")
+    user = FactoryBot.create(:member, name: "Dennis the Donkey")
 
     post :create, params: { group_licence: { group_id: @group.id, user_id: user.id } }
 
@@ -48,7 +48,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
 
     assert signed_in_user.cannot?(:create, GroupLicence, group: { id: @group.id }), "The user should not have permission to creates to the group."
 
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
 
     post :create, params: { group_licence: { group_id: @group.id, user_id: user.id } }
 
@@ -56,7 +56,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should revoke as admin" do
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
     licence = user.join_group(@group)
 
     assert user.in_group?(@group)
@@ -69,7 +69,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should restore as admin" do
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
     licence = user.join_group(@group)
 
     licence.revoke
@@ -95,7 +95,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
     # Create a trained group and add a user to it
     trained_group = FactoryBot.create(:group, name: "Test Trained")
     trained_group.parents << groups(:committee)
-    user_to_remove = FactoryBot.create(:user, first_name: "Test", last_name: "User")
+    user_to_remove = FactoryBot.create(:user, name: "Test User")
     licence = user_to_remove.join_group(trained_group.name)
 
     assert user_to_remove.in_group?(trained_group.name)
@@ -119,7 +119,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
     # Create a trained group and add a user to it
     trained_group = FactoryBot.create(:group, name: "Test Trained")
     trained_group.parents << groups(:committee)
-    user_to_remove = FactoryBot.create(:user, first_name: "Test", last_name: "User")
+    user_to_remove = FactoryBot.create(:user, name: "Test User")
     licence = user_to_remove.join_group(trained_group.name)
 
     licence.revoke
@@ -143,7 +143,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
     sign_in user_with_permission
 
     # Try to remove from a non-trained group
-    user_to_remove = FactoryBot.create(:user, first_name: "Test", last_name: "User")
+    user_to_remove = FactoryBot.create(:user, name: "Test User")
     licence = user_to_remove.join_group(@group.name)
 
     assert user_to_remove.in_group?(@group.name)
@@ -164,7 +164,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
     sign_in user_with_permission
 
     # Try to remove from a non-trained group
-    user_to_remove = FactoryBot.create(:user, first_name: "Test", last_name: "User")
+    user_to_remove = FactoryBot.create(:user, name: "Test User")
     licence = user_to_remove.join_group(@group.name)
 
     licence.revoke
@@ -190,7 +190,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
     # Create a trained group and try to add a user to it
     trained_group = FactoryBot.create(:group, name: "Test Trained")
     trained_group.parents << groups(:committee)
-    user_to_add = FactoryBot.create(:user, first_name: "Test", last_name: "User")
+    user_to_add = FactoryBot.create(:user, name: "Test User")
 
     assert_not user_to_add.in_group?(trained_group.name)
 
@@ -202,7 +202,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should not revoke expired as admin" do
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
     licence = user.join_group(@group)
 
     licence.force_expire
@@ -216,7 +216,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should not restore expired as admin" do
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
     licence = user.join_group(@group)
 
     licence.force_expire
@@ -230,7 +230,7 @@ class Admin::GroupLicencesControllerTest < ActionController::TestCase
   end
 
   test "should redirect to referrer" do
-    user = FactoryBot.create(:user, first_name: "Finbar", last_name: "the Viking")
+    user = FactoryBot.create(:user, name: "Finbar the Viking")
     licence = user.join_group(@group)
 
     @request.headers[:HTTP_REFERER] = admin_group_url(@group)

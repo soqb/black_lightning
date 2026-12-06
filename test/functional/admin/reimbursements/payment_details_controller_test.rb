@@ -44,7 +44,7 @@ module Admin
       details = @person.reload.payment_details
       assert_not details.verified
       assert_includes details.notes, "Bank details updated: sort code ****2020, account ****2366 " \
-                                     "by #{@user.name_or_email} (##{@user.id})"
+                                     "by #{@user.name} (##{@user.id})"
       assert_not_includes details.notes, "50502366"
     end
 

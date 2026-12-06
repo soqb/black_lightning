@@ -35,11 +35,11 @@ class Tasks::Logic::Debt
 
   # True when sent, false when SMTP refused it (logged), so one bad address can't stop the rest.
   def self.deliver_debt_mail(user, initial)
-    Rails.logger.info "#{initial ? 'Notifying' : 'Reminding'} #{user.name_or_email} of debt"
+    Rails.logger.info "#{initial ? 'Notifying' : 'Reminding'} #{user.name} of debt"
     DebtMailer.mail_debtor(user, initial).deliver_now
     true
   rescue Net::SMTPError => e
-    Rails.logger.error "Failed to send debt #{initial ? 'notification' : 'reminder'} to #{user.name_or_email} (ID: #{user.id}): #{e.class} - #{e.message}"
+    Rails.logger.error "Failed to send debt #{initial ? 'notification' : 'reminder'} to #{user.name} (ID: #{user.id}): #{e.class} - #{e.message}"
     false
   end
   private_class_method :deliver_debt_mail

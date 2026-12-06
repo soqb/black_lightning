@@ -6,7 +6,7 @@ class Admin::DebtsController < AdminController
     @editable_block_name = "Index - /Admin/Debt Description"
 
     @q     = User.ransack(params[:q], auth_object: current_ability)
-    @q.sorts = [ "last_name asc", "first_name asc" ] unless @q.sorts.present?
+    @q.sorts = [ "name asc" ] unless @q.sorts.present?
     @users = @q.result(distinct: true).in_group(:member)
 
     @users = @users.in_debt if params[:show_in_debt_only] == "1"
@@ -26,11 +26,11 @@ class Admin::DebtsController < AdminController
 
     @user = User.find(params[:id])
 
-    prefix = @user == current_user ? "You are " : "#{@user.name(current_user)} is "
+    prefix = @user == current_user ? "You are " : "#{@user.name} is "
 
     @message = prefix + @user.debt_message_suffix
 
-    @title = "Debt status for #{@user.name(current_user)}"
+    @title = "Debt status for #{@user.nice_name}"
 
     respond_to do |format|
       format.html

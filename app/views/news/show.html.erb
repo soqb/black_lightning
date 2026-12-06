@@ -2,7 +2,7 @@
 
 <%= render CardComponent.new(flush: true) do %>
   <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 text-sm text-gray-500">
-    <%= l(@news.publish_date, format: :longy) %> by <%= link_to(@news.author.name(@current_user), news_index_url('q[author_full_name_cont]' => @news.author.name(@current_user))) %>
+    <%= l(@news.publish_date, format: :longy) %> by <%= link_to(@news.author.name, news_index_url('q[author_name_cont]' => @news.author.name)) %>
   </div>
 
   <%= render ImageComponent.new(image: @news.fetch_image, variant: medium_variant, alt: @news.title.to_s, image_options: { class: "block w-full h-auto" }) %>

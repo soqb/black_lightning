@@ -5,7 +5,7 @@ if @show_search_form
   search_fields = {
     name_cont:                      { slug: 'defaults.name' },
     publicity_text_or_tagline_cont: { slug: 'defaults.publicity_text' },
-    users_full_name_cont:           { slug: 'defaults.user' },
+    users_name_cont:           { slug: 'defaults.user' },
     author_cont:                    { slug: 'defaults.author' },
 
     venue_id_eq:                    { slug: 'defaults.venue', type: :select, collection: Venue.accessible_by(current_ability) },

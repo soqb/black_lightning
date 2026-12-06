@@ -1,5 +1,5 @@
 <%# locals: (debts:, debt_class:, convert_permission:, is_specific_user:, forgive_partial:, from_type:, to_type:) %>
-<% headers = [:user_full_name, :show_name, :due_by, :status] %>
+<% headers = [:user_name, :show_name, :due_by, :status] %>
 <% headers << '' if can?(:show, debt_class) %>
 <% headers << '' if can?(:forgive, debt_class) %>
 <% headers << '' if can?(convert_permission, debt_class) %>

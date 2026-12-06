@@ -23,8 +23,10 @@ module UserMatching
   def build_categorized_result(multi_match_bucket:)
     result = self.class::BUCKETS.index_with { |_| [] }
 
+    cache = {}
+
     @rows.each_with_index do |row, index|
-      bucket, match, match_type = determine_bucket(row)
+      bucket, match, match_type = determine_bucket(cache, row)
       if bucket == multi_match_bucket
         result[bucket] << { row: row, existing_users: match, index: index, match_type: match_type }
       else
@@ -48,12 +50,17 @@ module UserMatching
   end
 
   # Last name exact, first name fuzzy, best match first.
-  def fuzzy_matches(row, eligible_ids)
-    return [] if row[:last_name].blank?
+  def fuzzy_matches(cache, row, eligible_ids)
+    return [] if row[:name].blank?
 
-    User.where(last_name: row[:last_name]).where(id: eligible_ids)
-        .select { |user| StringSimilarity.fuzzy_name_match?(row[:first_name], user.first_name) }
-        .sort_by { |user| -StringSimilarity.match_confidence(row[:first_name], user.first_name) }
+    cache[:names] ||= User.select(:name, :id)
+
+    ids = cache[:names].select { |record| eligible_ids.include?(record.id) }
+        .select { |record| StringSimilarity.fuzzy_name_match?(row[:name], record.name) }
+        .sort_by { |record| -StringSimilarity.match_confidence(row[:name], record.name) }
+        .collect(&:id)
+
+    User.find(ids).to_a
   end
 
   # One query for every candidate's years_active, to avoid N+1 in the preview.

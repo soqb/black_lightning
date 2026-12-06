@@ -29,7 +29,7 @@ class LinkHelperTest < ActionView::TestCase
   test "user_link with public profile" do
     @current_user = users(:user)
 
-    target = FactoryBot.create(:user, public_profile: true, first_name: "Dennis", last_name: "the Donkey")
+    target = FactoryBot.create(:user, public_profile: true, name: "Dennis the Donkey")
 
     assert_equal "<a href=\"/users/#{target.id}\">Dennis the Donkey</a>", user_link(target, true)
 

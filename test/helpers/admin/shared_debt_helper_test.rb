@@ -7,7 +7,7 @@ class Admin::SharedDebtHelperTest < ActionView::TestCase
 
   test "shared_debt_search_params" do
     key = "chocolate"
-    query = { "user_full_name_cont" => "Finbar" }
+    query = { "user_name_cont" => "Finbar" }
 
     assert_equal query, shared_debt_search_params({ q: query }, key)
     assert_equal query, cookies["#{key}_query"]
@@ -54,7 +54,7 @@ class Admin::SharedDebtHelperTest < ActionView::TestCase
 
     @current_user = users(:admin)
 
-    q_param = { user_full_name_cont: debts.first.user.name(users(:admin)) }
+    q_param = { user_name_cont: debts.first.user.name }
 
     q = shared_debt_ransack(debts, q_param)
 

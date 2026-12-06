@@ -4,7 +4,7 @@
     <% candidates = item[:existing_users] %>
     <tr>
       <td>
-        <strong><%= row[:original_name] %></strong><br>
+        <strong><%= row[:name] %></strong><br>
         <% if @show_blank_email || row[:email].present? %>
           <small class="text-gray-500"><%= row[:email] %></small>
         <% end %>
@@ -12,7 +12,7 @@
       </td>
       <td>
         <% candidates.each_with_index do |user, i| %>
-          <%= link_to user.name_or_email, helpers.admin_user_path(user) %>
+          <%= link_to user.name, helpers.admin_user_path(user) %>
           <small class="text-gray-500">(<%= years_label(user) %>)</small><br>
           <small class="text-gray-500"><%= user.email %></small>
           <% if @show_ids && user.student_id.present? %>

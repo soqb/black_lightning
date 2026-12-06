@@ -1,4 +1,4 @@
-<% error_header = "Sorry#{" #{current_user.first_name}" if current_user&.first_name.present?}, that change was rejected." %>
+<% error_header = "Sorry#{current_user&.vocative}, that change was rejected." %>
 
 <%= render '/errors/template', error_header: error_header do %>
   <p>

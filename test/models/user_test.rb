@@ -37,56 +37,35 @@ class Admin::UserTest < ActiveSupport::TestCase
     @user = users(:user)
   end
 
-  test "search_by_name finds users by full name, ignoring case" do
-    alice = FactoryBot.create(:user, first_name: "Alice", last_name: "Smith")
-    bob   = FactoryBot.create(:user, first_name: "Bob", last_name: "Jones")
+  test "search_by_name finds users by name, ignoring case" do
+    alice = FactoryBot.create(:user, name: "Alice Smith")
+    bob   = FactoryBot.create(:user, name: "Bob Jones")
 
     results = User.search_by_name("alice smith")
     assert_includes results, alice
     assert_not_includes results, bob
   end
 
-  test "order_by_last_name_first sorts by last name then first name" do
-    FactoryBot.create(:user, first_name: "Zara", last_name: "Abbott")
-    FactoryBot.create(:user, first_name: "Anna", last_name: "Zeller")
-    FactoryBot.create(:user, first_name: "Beth", last_name: "Abbott")
-
-    ordered = User.order_by_last_name_first.map { |u| [ u.last_name, u.first_name ] }
-    assert_equal ordered, ordered.sort
-  end
-
   test "get ability" do
     assert @user.ability.is_a? Ability
   end
 
-  test "has name" do
-    assert @user.name?
-    @user.update_attribute(:first_name, "")
-    assert_not @user.name?
-    @user.update!(first_name: "Finbar", last_name: nil)
-    assert_not @user.name?
+  test "requires name" do
+    assert_not @user.name.blank?
+    assert @user.update(name: "Finbar the Viking")
+    assert_not @user.update(name: nil)
+    assert_not @user.update(name: "")
   end
 
-  test "name or default" do
-    assert_equal "#{@user.first_name} #{@user.last_name}", @user.name_or_default
-    @user.update(first_name: "", last_name: "")
-    assert_equal "No Name Set", @user.name_or_default
-  end
+  test "nice name" do
+    assert_not @user.short_name.present?
+    assert_equal @user.name, @user.nice_name
 
-  test "name or email" do
-    assert_equal "#{@user.first_name} #{@user.last_name}", @user.name_or_email
-    @user.update(first_name: "", last_name: "")
-    assert_equal @user.email, @user.name_or_email
-  end
+    @user.update!(short_name: "A lil' guy")
+    assert_equal "A lil' guy", @user.nice_name
 
-  test "name" do
-    assert_equal "#{@user.first_name} #{@user.last_name}", @user.name
-    @user.update(first_name: "", last_name: "")
-    assert_equal "No Name Set", @user.name
-
-    admin = FactoryBot.create(:admin)
-
-    assert_equal @user.email, @user.name(admin)
+    @user.update!(short_name: nil)
+    assert_equal @user.name, @user.nice_name
   end
 
   test "unify numbers" do
@@ -105,7 +84,7 @@ class Admin::UserTest < ActiveSupport::TestCase
   end
 
   test "create user" do
-    attributes = { first_name: "Finbar", last_name: "the Viking", email: "finbar@viking.arrr" }
+    attributes = { name: "Finbar the Viking", email: "finbar@viking.arrr" }
     user = User.new_user(attributes)
     assert_not user.password.blank?
     assert user.valid?
@@ -287,8 +266,7 @@ class Admin::UserTest < ActiveSupport::TestCase
     user = User.new(
       email: "s1234567@ed.ac.uk",
       password: "password123",
-      first_name: "Test",
-      last_name: "User"
+      name: "Test User",
     )
     user.save!
 

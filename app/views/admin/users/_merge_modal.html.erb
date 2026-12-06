@@ -2,7 +2,8 @@
 <%
   # Field definitions: [field_key, label, target_value, source_value]
   fields = [
-    ["name", "Name", "#{target.first_name} #{target.last_name}".strip, "#{source.first_name} #{source.last_name}".strip],
+    ["name", "Full Name", target.name, source.name],
+    ["short_name", "Short Name", target.short_name, source.short_name],
     ["email", "Email", target.email, source.email],
     ["phone_number", "Phone", target.phone_number, source.phone_number],
     ["student_id", "Student ID", target.student_id, source.student_id],
@@ -21,7 +22,7 @@
     <div class="p-4">
       <p class="text-gray-500 mb-3">
         Select which values to keep for each field. All associations will be transferred from
-        <strong><%= source.name_or_email %></strong> to <strong><%= target.name_or_email %></strong>.
+        <strong><%= source.name %></strong> to <strong><%= target.name %></strong>.
       </p>
 
       <table class="table table-bordered">
@@ -30,11 +31,11 @@
             <th style="width: 20%">Field</th>
             <th style="width: 40%">
               <%= render(BadgeComponent.new(type: :primary)) { "TARGET" } %>
-              <%= target.name_or_email %>
+              <%= target.name %>
             </th>
             <th style="width: 40%">
               <%= render(BadgeComponent.new(type: :secondary)) { "SOURCE" } %>
-              <%= source.name_or_email %>
+              <%= source.name %>
               <small class="text-gray-500">(will be deleted)</small>
             </th>
           </tr>
@@ -74,7 +75,7 @@
         </tbody>
       </table>
 
-      <h6 class="mt-4">Associations to transfer from SOURCE (<%= source.name_or_email %>):</h6>
+      <h6 class="mt-4">Associations to transfer from SOURCE (<%= source.name %>):</h6>
       <ul class="flex flex-col mb-3">
         <li class="list-row flex justify-between items-center">
           Team memberships
@@ -110,7 +111,7 @@
       </ul>
 
       <%= render AlertComponent.new(type: :warning) do %>
-        <strong>Warning:</strong> <strong><%= source.name_or_email %></strong> will be permanently deleted after merge.
+        <strong>Warning:</strong> <strong><%= source.name %></strong> will be permanently deleted after merge.
         <% if stats[:team_memberships][:overlapping] > 0 %>
           <br><small>Team members on the same shows will have their roles concatenated with "/".</small>
         <% end %>

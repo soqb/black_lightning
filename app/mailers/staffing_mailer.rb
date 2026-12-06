@@ -32,8 +32,8 @@ class StaffingMailer < ApplicationMailer
     @start_time = l @staffing.start_time, format: :long
     @subject = "Bedlam Theatre Staffing at #{@start_time}"
 
-    duty_manager = @staffing.staffing_jobs.where(name: "duty manager").or(@staffing.staffing_jobs.where(name: "dm")).first&.user&.full_name
-    committee_rep = @staffing.staffing_jobs.where(name: "committee rep").first&.user&.full_name
+    duty_manager = @staffing.staffing_jobs.where(name: "duty manager").or(@staffing.staffing_jobs.where(name: "dm")).first&.user&.name
+    committee_rep = @staffing.staffing_jobs.where(name: "committee rep").first&.user&.name
 
     if duty_manager.present? && committee_rep.present?
       @late_running_sentence = ", or let the Duty Manager (#{duty_manager}) or Committee Rep (#{committee_rep}) know if you run late"
@@ -45,7 +45,7 @@ class StaffingMailer < ApplicationMailer
       @late_running_sentence = ""
     end
 
-    mail(to: email_address_with_name(@user.email, @user.full_name), subject: @subject)
+    mail(to: email_address_with_name(@user.email, @user.name), subject: @subject)
   end
 
   private
@@ -53,6 +53,6 @@ class StaffingMailer < ApplicationMailer
   def ics_mail(ics, method, subject)
     attachments["staffing.ics"] = { mime_type: "text/calendar; charset=utf-8; method=#{method}", content: ics }
 
-    mail(to: email_address_with_name(@user.calendar_email_for_invites, @user.full_name), subject:)
+    mail(to: email_address_with_name(@user.calendar_email_for_invites, @user.name), subject:)
   end
 end

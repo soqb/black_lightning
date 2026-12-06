@@ -4,12 +4,13 @@
   <%= render('shared/pages/form', f: f) do %>
     <h3>User Details</h3>
 
-    <% email_hint = 'Creating an user will send them a welcome email, unless the email ends in @bedlamtheatre.co.uk' if @user.new_record? %>
+    <% email_hint = "Creating an user will send them a welcome email, unless the email ends in @bedlamtheatre.co.uk" if @user.new_record? %>
     <%= f.input :email, hint: email_hint %>
     <%= f.input :student_id, hint: 'Format: s1234567 (auto-extracted from @ed.ac.uk emails, or enter manually)' %>
     <%= f.input :associate_id, hint: 'Format: ASSOC123456 (for non-student members)' %>
-    <%= f.input :first_name %>
-    <%= f.input :last_name %>
+    <%= f.input :name, required: true %>
+    <% short_name_hint = "How you would like to be addressed in an informal email. Defaults to #{current_user.id == @user.id ? "your" : "the user's"} full name." %>
+    <%= f.input :short_name, required: false, hint: short_name_hint %>
     <%= f.input :phone_number %>
     <%= f.input :calendar_email, hint: "If set, calendar invites (for staffing) will be sent here instead of their main email." %>
 

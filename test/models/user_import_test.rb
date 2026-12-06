@@ -13,13 +13,11 @@ class UserImportTest < ActiveSupport::TestCase
     assert import.valid?
     assert_equal 2, import.rows.size
 
-    assert_equal "Finbar Viking", import.rows[0][:original_name]
-    assert_equal "Finbar", import.rows[0][:first_name]
-    assert_equal "Viking", import.rows[0][:last_name]
+    assert_equal "Finbar Viking", import.rows[0][:name]
     assert_equal "s1234567", import.rows[0][:student_id]
     assert_equal "finbar@viking.se", import.rows[0][:email]
 
-    assert_equal "Erik Bloodaxe", import.rows[1][:original_name]
+    assert_equal "Erik Bloodaxe", import.rows[1][:name]
     assert_nil import.rows[1][:student_id]
     assert_equal "erik@norse.no", import.rows[1][:email]
   end
@@ -121,11 +119,11 @@ class UserImportTest < ActiveSupport::TestCase
   end
 
   test "categorizes fuzzy name match for active users only" do
-    active_user = FactoryBot.create(:user, first_name: "John", last_name: "Smith")
+    active_user = FactoryBot.create(:user, name: "John Smith")
     recent_show = FactoryBot.create(:show, start_date: Date.current - 1.month, end_date: Date.current - 1.month + 3.days)
     recent_show.team_members.create!(user: active_user, position: "Director")
 
-    inactive_user = FactoryBot.create(:user, first_name: "Johnny", last_name: "Smith")
+    inactive_user = FactoryBot.create(:user, name: "Johnny Smith")
 
     tsv = <<~TSV
       Name\tStudent ID\tEmail
@@ -235,8 +233,8 @@ class UserImportTest < ActiveSupport::TestCase
   end
 
   test "returns multiple fuzzy match candidates sorted by confidence" do
-    alex_exact = FactoryBot.create(:user, first_name: "Alex", last_name: "Kerr")
-    alexander = FactoryBot.create(:user, first_name: "Alexander", last_name: "Kerr")
+    alex_exact = FactoryBot.create(:user, name: "Alex Kerr")
+    alexander = FactoryBot.create(:user, name: "Alexander Kerr")
 
     recent_show = FactoryBot.create(:show, start_date: Date.current - 1.month, end_date: Date.current - 1.month + 3.days)
     recent_show.team_members.create!(user: alex_exact, position: "Director")
@@ -288,7 +286,7 @@ class UserImportTest < ActiveSupport::TestCase
   end
 
   test "populates years_active_cache for fuzzy match candidates" do
-    user = FactoryBot.create(:user, first_name: "John", last_name: "Smith")
+    user = FactoryBot.create(:user, name: "John Smith")
     show = FactoryBot.create(:show, start_date: 1.month.ago.to_date, end_date: 1.month.ago.to_date + 3.days)
     show.team_members.create!(user: user, position: "Actor")
 

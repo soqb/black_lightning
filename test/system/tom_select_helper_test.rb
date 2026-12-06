@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class TomSelectHelperTest < ApplicationSystemTestCase
   test "tom_select picks an option whose text contains an apostrophe" do
-    user = FactoryBot.create(:user, first_name: "Conan", last_name: "O'Brien")
+    user = FactoryBot.create(:user, name: "Conan O'Brien")
     login_as users(:admin)
     visit new_admin_maintenance_credit_path
 

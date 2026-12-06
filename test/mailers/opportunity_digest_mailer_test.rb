@@ -11,7 +11,7 @@ class OpportunityDigestMailerTest < ActionMailer::TestCase
     assert_equal [ user.email ], email.to
     [ email.html_part, email.text_part ].each do |part|
       assert_includes part.body.to_s, opportunity.title
-      assert_includes part.body.to_s, opportunity.creator.full_name
+      assert_includes part.body.to_s, opportunity.creator.name
     end
   end
 

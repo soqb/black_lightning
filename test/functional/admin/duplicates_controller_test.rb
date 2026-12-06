@@ -7,8 +7,8 @@ class Admin::DuplicatesControllerTest < ActionController::TestCase
   end
 
   test "should show duplicates with same student_id" do
-    user1 = FactoryBot.create(:user, student_id: "s9999999", first_name: "Test", last_name: "DupeA")
-    user2 = FactoryBot.create(:user, student_id: "s9999999", first_name: "Another", last_name: "DupeB")
+    user1 = FactoryBot.create(:user, student_id: "s9999999", name: "Test DupeA")
+    user2 = FactoryBot.create(:user, student_id: "s9999999", name: "Another DupeB")
 
     get :index
     assert_response :success
@@ -21,8 +21,8 @@ class Admin::DuplicatesControllerTest < ActionController::TestCase
   end
 
   test "cached fuzzy pairs show the years each user was active" do
-    active = FactoryBot.create(:user, first_name: "Anna", last_name: "Smith")
-    idle = FactoryBot.create(:user, first_name: "Ana", last_name: "Smyth")
+    active = FactoryBot.create(:user, name: "Anna Smith")
+    idle = FactoryBot.create(:user, name: "Ana Smyth")
     show = FactoryBot.create(:show, start_date: Date.new(2023, 10, 1), end_date: Date.new(2023, 10, 5))
     TeamMember.create!(user: active, teamwork: show, position: "Actor")
     CachedDuplicate.create!(user1: active, user2: idle, bucket_type: "overlapping")
@@ -35,8 +35,8 @@ class Admin::DuplicatesControllerTest < ActionController::TestCase
   end
 
   test "marking a cached pair as not duplicates removes it from the report" do
-    user1 = FactoryBot.create(:user, first_name: "Anna", last_name: "Smith")
-    user2 = FactoryBot.create(:user, first_name: "Ana", last_name: "Smyth")
+    user1 = FactoryBot.create(:user, name: "Anna Smith")
+    user2 = FactoryBot.create(:user, name: "Ana Smyth")
     CachedDuplicate.create!(user1: user1, user2: user2, bucket_type: "no_overlap")
 
     post :mark_not_duplicate, params: { user_id: user2.id, other_user_id: user1.id }
@@ -47,8 +47,8 @@ class Admin::DuplicatesControllerTest < ActionController::TestCase
   end
 
   test "should mark users as not duplicates and redirect for HTML" do
-    user1 = FactoryBot.create(:user, first_name: "John", last_name: "UniqueTestSmith")
-    user2 = FactoryBot.create(:user, first_name: "Jon", last_name: "UniqueTestSmith")
+    user1 = FactoryBot.create(:user, name: "John UniqueTestSmith")
+    user2 = FactoryBot.create(:user, name: "Jon UniqueTestSmith")
 
     assert_not user1.marked_not_duplicate?(user2)
 
@@ -59,8 +59,8 @@ class Admin::DuplicatesControllerTest < ActionController::TestCase
   end
 
   test "should mark users as not duplicates and return turbo stream" do
-    user1 = FactoryBot.create(:user, first_name: "John", last_name: "UniqueTestSmith2")
-    user2 = FactoryBot.create(:user, first_name: "Jon", last_name: "UniqueTestSmith2")
+    user1 = FactoryBot.create(:user, name: "John UniqueTestSmith2")
+    user2 = FactoryBot.create(:user, name: "Jon UniqueTestSmith2")
 
     post :mark_not_duplicate, params: { user_id: user1.id, other_user_id: user2.id },
          format: :turbo_stream

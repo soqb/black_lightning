@@ -18,7 +18,7 @@ class Admin::ImportPossibleMatchesComponentPreview < Admin::ApplicationComponent
   private
 
   def item
-    { row: { original_name: "Finbar Viking", email: "finbar@example.com", student_id: "s1234567", position: "Director" },
+    { row: { name: "Finbar Viking", email: "finbar@example.com", student_id: "s1234567", position: "Director" },
       existing_users: [ sample_user ], index: 0 }
   end
 end

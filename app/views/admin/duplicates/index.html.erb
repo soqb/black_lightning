@@ -32,7 +32,7 @@
               <td>
                 <% dup[:users].each do |user| %>
                   <% years = cached_years_active(user, dup[:years_active_cache]) %>
-                  <%= link_to user.name_or_email, admin_user_path(user) %>
+                  <%= link_to user.name, admin_user_path(user) %>
                   <small class="text-gray-500">(<%= user.email %>)</small>
                   <% if years.any? %>
                     <small class="text-gray-500">- Active: <%= years.map { |y| format_academic_year(y) }.join(", ") %></small>
@@ -74,7 +74,7 @@
               <% dup[:users].each do |user| %>
                 <% years = cached_years_active(user, dup[:years_active_cache]) %>
                 <td>
-                  <%= link_to user.name_or_email, admin_user_path(user) %><br>
+                  <%= link_to user.name, admin_user_path(user) %><br>
                   <small class="text-gray-500"><%= user.email %></small><br>
                   <small class="text-gray-500">
                     <% if years.any? %>

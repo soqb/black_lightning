@@ -237,7 +237,7 @@ class SeoStructuredDataTest < ActionDispatch::IntegrationTest
   end
 
   test "the director is named from the team" do
-    director = FactoryBot.create(:user, first_name: "Ada", last_name: "Lovelace")
+    director = FactoryBot.create(:user, name: "Ada Lovelace")
     FactoryBot.create(:team_member, teamwork: @show, user: director, position: "Director")
 
     get show_path(@show)

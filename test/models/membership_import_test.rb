@@ -6,7 +6,7 @@ class MembershipImportTest < ActiveSupport::TestCase
     @non_member_with_student_id = FactoryBot.create(:user, student_id: "s7654321", email: "nonmember@example.com")
     @member_with_email = FactoryBot.create(:member, email: "existing@example.com")
     @non_member_with_email = FactoryBot.create(:user, email: "inactive@example.com")
-    @user_with_similar_name = FactoryBot.create(:user, first_name: "John", last_name: "Smith")
+    @user_with_similar_name = FactoryBot.create(:user, name: "John Smith")
   end
 
   test "parses valid TSV data" do
@@ -19,9 +19,7 @@ class MembershipImportTest < ActiveSupport::TestCase
 
     assert import.valid?
     assert_equal 1, import.rows.size
-    assert_equal "New Person", import.rows.first[:original_name]
-    assert_equal "New", import.rows.first[:first_name]
-    assert_equal "Person", import.rows.first[:last_name]
+    assert_equal "New Person", import.rows.first[:name]
     assert_equal "s9999999", import.rows.first[:student_id]
     assert_equal "new@example.com", import.rows.first[:email]
   end
@@ -59,8 +57,8 @@ class MembershipImportTest < ActiveSupport::TestCase
   end
 
   test "email match takes priority over name match" do
-    user = FactoryBot.create(:user, first_name: "Bob", last_name: "Jones", email: "bob.jones@example.com")
-    FactoryBot.create(:user, first_name: "Bobby", last_name: "Jones") # Similar name
+    user = FactoryBot.create(:user, name: "Bob Jones", email: "bob.jones@example.com")
+    FactoryBot.create(:user, name: "Bobby Jones") # Similar name
 
     tsv = <<~TSV
       Student ID\tName\tDate Purchased\tMember Type\tPurchaser Email
@@ -71,32 +69,6 @@ class MembershipImportTest < ActiveSupport::TestCase
 
     assert_equal 1, import.categorized[:activate_by_email].size
     assert_equal user, import.categorized[:activate_by_email].first[:existing_user]
-  end
-
-  test "handles name with single word" do
-    tsv = <<~TSV
-      Student ID\tName\tDate Purchased\tMember Type\tPurchaser Email
-      s9999999\tMadonna\t07/09/2025\tStudent\tmadonna@example.com
-    TSV
-
-    import = MembershipImport.new(tsv, input_type: :paste)
-
-    assert import.valid?
-    assert_equal "Madonna", import.rows.first[:first_name]
-    assert_equal "", import.rows.first[:last_name]
-  end
-
-  test "handles name with multiple spaces" do
-    tsv = <<~TSV
-      Student ID\tName\tDate Purchased\tMember Type\tPurchaser Email
-      s9999999\tMary Jane Watson\t07/09/2025\tStudent\tmjw@example.com
-    TSV
-
-    import = MembershipImport.new(tsv, input_type: :paste)
-
-    assert import.valid?
-    assert_equal "Mary", import.rows.first[:first_name]
-    assert_equal "Jane Watson", import.rows.first[:last_name]
   end
 
   test "handles missing email" do
@@ -185,8 +157,8 @@ class MembershipImportTest < ActiveSupport::TestCase
   end
 
   test "returns multiple fuzzy match candidates sorted by confidence" do
-    alex_exact = FactoryBot.create(:user, first_name: "Alex", last_name: "Kerr")
-    alexander = FactoryBot.create(:user, first_name: "Alexander", last_name: "Kerr")
+    alex_exact = FactoryBot.create(:user, name: "Alex Kerr")
+    alexander = FactoryBot.create(:user, name: "Alexander Kerr")
 
     tsv = <<~TSV
       Student ID\tName\tDate Purchased\tMember Type\tPurchaser Email
@@ -203,7 +175,7 @@ class MembershipImportTest < ActiveSupport::TestCase
   end
 
   test "excludes users inactive for more than 5 years from fuzzy matching" do
-    old_user = FactoryBot.create(:user, first_name: "John", last_name: "Ancient")
+    old_user = FactoryBot.create(:user, name: "John Ancient")
     old_show = FactoryBot.create(:show, start_date: Date.new(2015, 10, 1), end_date: Date.new(2015, 10, 5))
     old_show.team_members.create!(user: old_user, position: "Actor")
 
@@ -247,7 +219,7 @@ class MembershipImportTest < ActiveSupport::TestCase
   end
 
   test "populates years_active_cache for fuzzy match candidates" do
-    user = FactoryBot.create(:user, first_name: "Alex", last_name: "Cached")
+    user = FactoryBot.create(:user, name: "Alex Cached")
     show = FactoryBot.create(:show, start_date: 1.month.ago.to_date, end_date: 1.month.ago.to_date + 3.days)
     show.team_members.create!(user: user, position: "Actor")
 

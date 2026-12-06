@@ -168,9 +168,9 @@ class TeamMemberTest < ActiveSupport::TestCase
   test "in_display_order agrees with the ordered scope on accented names" do
     show = FactoryBot.create(:show)
     abel = FactoryBot.create(:team_member, teamwork: show, position: "Sound",
-                             user: FactoryBot.create(:member, first_name: "Ábel", last_name: "Nagy"))
+                             user: FactoryBot.create(:member, name: "Ábel Nagy"))
     bob = FactoryBot.create(:team_member, teamwork: show, position: "Lighting",
-                            user: FactoryBot.create(:member, first_name: "Bob", last_name: "Smith"))
+                            user: FactoryBot.create(:member, name: "Bob Smith"))
 
     assert_equal [ abel.id, bob.id ], show.team_members.ordered.ids
     assert_equal [ abel.id, bob.id ], TeamMember.in_display_order([ bob, abel ]).map(&:id)
@@ -199,8 +199,8 @@ class TeamMemberTest < ActiveSupport::TestCase
   # NULLs sort last, jump ABOVE every existing row.
   test "a row added to an unnumbered teamwork stays unnumbered" do
     show = FactoryBot.create(:show)
-    zoe = FactoryBot.create(:user, first_name: "Zoe", last_name: "Zebra")
-    amy = FactoryBot.create(:user, first_name: "Amy", last_name: "Apple")
+    zoe = FactoryBot.create(:user, name: "Zoe Zebra")
+    amy = FactoryBot.create(:user, name: "Amy Apple")
     legacy = show.team_members.create!(user: zoe, position: "Director")
     legacy.update_columns(display_order: nil)
 

@@ -23,7 +23,7 @@ class Admin::VersionHistoriesControllerTest < ApplicationIntegrationTest
     assert_response :success
     assert_select "td", text: "Update"
     assert_select "td", text: "Fixed typos"
-    assert_match users(:admin).first_name, response.body
+    assert_match users(:admin).name, response.body
   end
 
   test "should show the diff and note of an update version" do

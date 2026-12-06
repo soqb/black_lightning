@@ -18,7 +18,7 @@ class MembershipImport
   private
 
   def normalize_row(row)
-    parse_name(row["Name"])
+    { name: row["Name"] }
       .merge(collect_ids_from_row(row))
       .merge(email: row["Purchaser Email"].to_s.strip.downcase.presence)
   end
@@ -31,14 +31,14 @@ class MembershipImport
     build_categorized_result(multi_match_bucket: :propose_merge)
   end
 
-  def determine_bucket(row)
+  def determine_bucket(cache, row)
     user, match_type = exact_match(row)
     if user
       bucket = user.member? ? :already_active : (match_type ? :activate_by_id : :activate_by_email)
       return [ bucket, user, match_type ]
     end
 
-    matches = fuzzy_matches(row, @eligible_user_ids)
+    matches = fuzzy_matches(cache, row, @eligible_user_ids)
     matches.any? ? [ :propose_merge, matches, nil ] : [ :create_new, nil, nil ]
   end
 end

@@ -37,10 +37,10 @@ class Admin::UserImportsControllerTest < ActionController::TestCase
   end
 
   test "preview shows a section for every bucket, each row with its decision" do
-    FactoryBot.create(:user, first_name: "Ian", last_name: "Qbyid", student_id: "s1000002")
-    FactoryBot.create(:user, first_name: "Emma", last_name: "Qbyemail", email: "emma.q@example.com")
-    alex = FactoryBot.create(:user, first_name: "Alex", last_name: "Qzarquon", student_id: "s1000004")
-    alexander = FactoryBot.create(:user, first_name: "Alexander", last_name: "Qzarquon")
+    FactoryBot.create(:user, name: "Ian Qbyid", student_id: "s1000002")
+    FactoryBot.create(:user, name: "Emma Qbyemail", email: "emma.q@example.com")
+    alex = FactoryBot.create(:user, name: "Alex Qzarquon", student_id: "s1000004")
+    alexander = FactoryBot.create(:user, name: "Alexander Qzarquon")
     recent_show = FactoryBot.create(:show, start_date: Date.current)
     [ alex, alexander ].each { |user| recent_show.team_members.create!(user: user, position: "Crew") }
 
@@ -90,7 +90,7 @@ class Admin::UserImportsControllerTest < ActionController::TestCase
     write_import_cache(
       cache_key,
       create_new: [
-        import_entry(index: 0, original_name: "No Email User", first_name: "No", last_name: "Email User", student_id: nil, email: nil)
+        import_entry(index: 0, name: "No Email User", student_id: nil, email: nil)
       ]
     )
 
@@ -98,7 +98,7 @@ class Admin::UserImportsControllerTest < ActionController::TestCase
       post :confirm, params: { cache_key: cache_key, actions: { "0" => "create" } }
     end
 
-    new_user = User.find_by(first_name: "No", last_name: "Email User")
+    new_user = User.find_by(name: "No Email User")
     assert new_user.present?, "New user should be created"
     assert_match /\Aunknown_\w+@bedlamtheatre\.co\.uk\z/, new_user.email, "Email should be placeholder, got: #{new_user.email}"
   end
@@ -110,7 +110,7 @@ class Admin::UserImportsControllerTest < ActionController::TestCase
     write_import_cache(
       cache_key,
       exact_match_id: [
-        import_entry(index: 0, existing_user_id: existing_user.id, original_name: "Existing User", first_name: "Existing", last_name: "User", student_id: "s1111111", email: "existing@example.com")
+        import_entry(index: 0, existing_user_id: existing_user.id, name: "Existing User", student_id: "s1111111", email: "existing@example.com")
       ],
       create_new: create_me_and_skip_me_entries
     )
@@ -137,9 +137,9 @@ class Admin::UserImportsControllerTest < ActionController::TestCase
     write_import_cache(
       cache_key,
       create_new: [
-        import_entry(index: 0, original_name: "First Twin", first_name: "First", last_name: "Twin", student_id: "s1111111", email: "twin@example.com"),
-        import_entry(index: 1, original_name: "Second Twin", first_name: "Second", last_name: "Twin", student_id: "s2222222", email: "twin@example.com"),
-        import_entry(index: 2, original_name: "Third Person", first_name: "Third", last_name: "Person", student_id: "s3333333", email: "third@example.com")
+        import_entry(index: 0, name: "First Twin", student_id: "s1111111", email: "twin@example.com"),
+        import_entry(index: 1, name: "Second Twin", student_id: "s2222222", email: "twin@example.com"),
+        import_entry(index: 2, name: "Third Person", student_id: "s3333333", email: "third@example.com")
       ]
     )
 

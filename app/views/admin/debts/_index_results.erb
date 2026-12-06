@@ -4,7 +4,7 @@
 <% field_sets = @users.map { |user| {
   fields: [
     user,
-    link_to(user.name(current_user), admin_debt_path(user)),
+    link_to(user.name, admin_debt_path(user)),
     "#{user.debt_causing_maintenance_debts.size} / #{user.upcoming_maintenance_debts.size}",
     user.maintenance_credits.unassociated.size,
     "#{user.debt_causing_staffing_debts.size} / #{user.upcoming_staffing_debts.size}",

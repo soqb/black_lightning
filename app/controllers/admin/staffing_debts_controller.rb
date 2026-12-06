@@ -10,7 +10,7 @@ class Admin::StaffingDebtsController < AdminController
 
   # GET /admin/staffing_debts/1
   def show
-    @title = "Staffing Debt for #{@staffing_debt.user.name(current_user)}"
+    @title = "Staffing Debt for #{@staffing_debt.user.nice_name}"
 
     @jobs = @staffing_debt.user.staffing_jobs.unassociated
 
@@ -73,7 +73,7 @@ class Admin::StaffingDebtsController < AdminController
   end
 
   def edit_title
-    "Edit Staffing Debt for #{@staffing_debt.user.name(current_user)}"
+    "Edit Staffing Debt for #{@staffing_debt.user.nice_name}"
   end
 
   def update_failure_template

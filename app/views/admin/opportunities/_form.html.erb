@@ -67,7 +67,7 @@
         Leave blank to attribute it to yourself.
       </p>
       <%= f.association :creator,
-          collection: User.accessible_by(current_ability).order(:first_name, :last_name),
+          collection: User.accessible_by(current_ability).order(:name),
           include_blank: "Me / external",
           label: "Creator (user)" %>
       <%= f.input :submitter_name, label: "External submitter name" %>

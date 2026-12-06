@@ -17,7 +17,7 @@ class Admin::UsersController < AdminController
   # GET /admin/users/1
   ##
   def show
-    @title = @user.name(current_user)
+    @title = @user.name
 
     @team_memberships = @user.team_memberships(false)
     @link_to_admin_events = true
@@ -32,7 +32,7 @@ class Admin::UsersController < AdminController
 
     @group_licences = ransack_licences(@user.group_licences)
 
-    @title = "Groups for #{@user.full_name}"
+    @title = "Groups for #{@user.name}"
 
     respond_to_search
   end
@@ -54,7 +54,7 @@ class Admin::UsersController < AdminController
   end
 
   def merge
-    @title = "Merge User Into #{@user.name_or_email}"
+    @title = "Merge User Into #{@user.name}"
     @source_user = User.find_by(id: params[:source_user_id])
   end
 
@@ -64,7 +64,7 @@ class Admin::UsersController < AdminController
     result = @user.absorb(@source_user, keep_from_source: keep_from_source)
 
     if result[:success]
-      @success_message = "Successfully merged #{@source_user.name_or_email} into #{@user.name_or_email}"
+      @success_message = "Successfully merged #{@source_user.name} into #{@user.name}"
       respond_to do |format|
         format.turbo_stream
         format.html do
@@ -99,10 +99,10 @@ class Admin::UsersController < AdminController
     # The merge picker leaves out the target.
     @users = @users.where.not(id: params[:exclude_id]) if params[:exclude_id].present?
 
-    @users = @users.reorder(:first_name, :last_name).page(page).per(per_page)
+    @users = @users.reorder(:name).page(page).per(per_page)
 
-    items = @users.select([ "id", :first_name, :last_name ]).map do |user|
-      { id: user.id, text: user.name_or_default }
+    items = @users.select([ "id", :name, :short_name ]).map do |user|
+      { id: user.id, text: user.name }
     end
 
     total_count = @users.total_count
@@ -142,7 +142,7 @@ class Admin::UsersController < AdminController
   private
 
   def permitted_params
-    perm_params = %i[email password password_confirmation remember_me first_name last_name
+    perm_params = %i[email password password_confirmation remember_me name short_name
                      phone_number card_number public_profile bio avatar username student_id associate_id calendar_email]
 
     password = params.dig(:user, :password)
@@ -162,7 +162,7 @@ class Admin::UsersController < AdminController
   end
 
   def order_args
-    [ "last_name asc", "first_name asc" ]
+    [ "name asc" ]
   end
 
   # TEST
@@ -179,6 +179,6 @@ class Admin::UsersController < AdminController
   end
 
   def activation_user_params
-    params.require(:user).permit(:email, :first_name, :last_name, :student_id, :associate_id)
+    params.require(:user).permit(:email, :name, :short_name, :student_id, :associate_id)
   end
 end

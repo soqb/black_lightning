@@ -90,7 +90,7 @@ class ProfileCompletionsControllerTest < ActionController::TestCase
 
   test "update with valid token and consent completes profile" do
     token = @incomplete_user.profile_completion_token
-    user_params = { first_name: "Updated", last_name: "Name", password: "newpassword123" }
+    user_params = { name: "Updated Name", password: "newpassword123" }
 
     assert_nil @incomplete_user.profile_completed_at
 
@@ -102,8 +102,7 @@ class ProfileCompletionsControllerTest < ActionController::TestCase
     assert_equal [ "Your profile has been completed successfully!" ], flash[:success]
 
     @incomplete_user.reload
-    assert_equal "Updated", @incomplete_user.first_name
-    assert_equal "Name", @incomplete_user.last_name
+    assert_equal "Updated Name", @incomplete_user.name
     assert @incomplete_user.profile_complete?
     assert @incomplete_user.consented.present?
     assert_equal @incomplete_user, @controller.current_user
@@ -111,7 +110,7 @@ class ProfileCompletionsControllerTest < ActionController::TestCase
 
   test "update for logged in user with incomplete profile" do
     sign_in @incomplete_user
-    user_params = { first_name: "Updated", last_name: "Name" }
+    user_params = { name: "Updated Name" }
 
     patch :update, params: { user: user_params, consent: "true" }
 
@@ -124,7 +123,7 @@ class ProfileCompletionsControllerTest < ActionController::TestCase
 
   test "update without consent fails" do
     token = @incomplete_user.profile_completion_token
-    user_params = { first_name: "Updated", last_name: "Name" }
+    user_params = { name: "Updated Name" }
 
     patch :update, params: { token: token, user: user_params }
 
@@ -149,7 +148,7 @@ class ProfileCompletionsControllerTest < ActionController::TestCase
 
   test "same token cannot be replayed after profile completion" do
     token = @incomplete_user.profile_completion_token
-    user_params = { first_name: "Valid", last_name: "User", password: "validpassword123" }
+    user_params = { name: "Valid User", password: "validpassword123" }
 
     assert_enqueued_emails 1 do
       patch :update, params: { token: token, user: user_params, consent: "true" }
@@ -157,12 +156,12 @@ class ProfileCompletionsControllerTest < ActionController::TestCase
 
     assert_redirected_to admin_path
     @incomplete_user.reload
-    assert_equal "Valid", @incomplete_user.first_name
+    assert_equal "Valid User", @incomplete_user.name
     assert @incomplete_user.profile_complete?
 
     sign_out @incomplete_user
 
-    patch :update, params: { token: token, user: { first_name: "Hacker" }, consent: "true" }
+    patch :update, params: { token: token, user: { name: "Hacker" }, consent: "true" }
 
     assert_response 404
   end

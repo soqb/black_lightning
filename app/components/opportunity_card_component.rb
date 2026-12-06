@@ -47,6 +47,6 @@ class OpportunityCardComponent < ViewComponent::Base
   end
 
   def submitter_name
-    opportunity.submitter_display_name(@current_user)
+    opportunity.submitter_display_name
   end
 end

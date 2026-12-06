@@ -93,28 +93,27 @@ class UserAbsorbTest < ActiveSupport::TestCase
   end
 
   test "absorb copies the fields named in keep_from_source" do
-    @target_user.update!(first_name: "John", last_name: "Target", email: "target@example.com",
+    @target_user.update!(name: "John Target", email: "target@example.com",
                          phone_number: "111", student_id: "s1111111", associate_id: "ASSOC111")
-    @source_user.update!(first_name: "Jane", last_name: "Source", email: "source@example.com",
+    @source_user.update!(name: "Jane Source", short_name: "Jane", email: "source@example.com",
                          phone_number: "222", student_id: "s2222222", associate_id: "ASSOC222")
 
     result = @target_user.absorb(@source_user, keep_from_source: %w[name email phone_number student_id associate_id])
 
     assert result[:success], result[:errors].inspect
-    assert_equal %w[Jane Source source@example.com 222 s2222222 ASSOC222],
-                 @target_user.reload.attributes.values_at(*%w[first_name last_name email phone_number student_id associate_id])
+    assert_equal [ "Jane Source", "Jane", "source@example.com", "222", "s2222222", "ASSOC222" ],
+                 @target_user.reload.attributes.values_at(*%w[name short_name email phone_number student_id associate_id])
   end
 
   test "absorb without keep_from_source keeps target fields by default" do
-    @target_user.update!(first_name: "John", last_name: "Target")
-    @source_user.update!(first_name: "Jane", last_name: "Source")
+    @target_user.update!(name: "John Target")
+    @source_user.update!(name: "Jane Source")
 
     result = @target_user.absorb(@source_user)
 
     assert result[:success], result[:errors].inspect
     @target_user.reload
-    assert_equal "John", @target_user.first_name
-    assert_equal "Target", @target_user.last_name
+    assert_equal "John Target", @target_user.name
   end
 
   test "absorb removes all cached duplicates involving source user" do
