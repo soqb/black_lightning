@@ -11,7 +11,10 @@ def seed_user(email, first_name, last_name, groups: [], **attrs)
       **attrs
     )
     user.save!
-    groups.each { |group| user.join_group(group) }
+    groups.each do |group|
+      group = Group.resolve(group)
+      GroupLicence.create!(group: group, user: user, started_at: 1.years.ago) unless user.in_group?(group)
+    end
     seed_puts "Created #{email}"
   end
   user
